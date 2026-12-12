@@ -1,0 +1,14 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-07T16:40:00Z" },
+  "title": "VN-Classifier architecture figures",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1376, "h": 1064, "title": "System architecture" },
+    "Pipeline.dc.html": { "x": 1456, "y": 0, "w": 1348, "h": 824, "title": "Training and deployment pipeline" }
+  },
+  "order": ["Main.dc.html", "Pipeline.dc.html"],
+  "notes": {},
+  "designSystems": []
+}

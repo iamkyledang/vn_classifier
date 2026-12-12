@@ -1,0 +1,908 @@
+{
+ "version": "1.0.0",
+ "trained_at": "2026-12-07",
+ "config": {
+  "alpha": 0.2,
+  "fit_prior": false,
+  "min_df": 1,
+  "ngram": 2,
+  "use_stopwords": false,
+  "phrase_threshold": 0.6,
+  "phrase_min_count": 5,
+  "phrase_passes": 2,
+  "temperature": 3.9465
+ },
+ "environment": {
+  "python": "3.13.12",
+  "scikit_learn": "1.9.1",
+  "train_seconds": 0.487
+ },
+ "dataset": {
+  "name": "UIT-VSFC",
+  "source": "https://huggingface.co/datasets/uitnlp/vietnamese_students_feedback",
+  "splits": {
+   "train": {
+    "documents": 11426,
+    "per_class": [
+     8166,
+     2201,
+     497,
+     562
+    ]
+   },
+   "validation": {
+    "documents": 1583,
+    "per_class": [
+     1151,
+     267,
+     70,
+     95
+    ]
+   },
+   "test": {
+    "documents": 3166,
+    "per_class": [
+     2290,
+     572,
+     145,
+     159
+    ]
+   }
+  },
+  "vocabulary": 36335,
+  "phrases": 618
+ },
+ "labels": [
+  {
+   "id": 0,
+   "key": "lecturer",
+   "code": "TCCB",
+   "name_vi": "Phòng Tổ chức – Cán bộ",
+   "name_en": "Personnel & Faculty Affairs",
+   "topic": "lecturer"
+  },
+  {
+   "id": 1,
+   "key": "training_program",
+   "code": "ĐT",
+   "name_vi": "Phòng Đào tạo",
+   "name_en": "Academic Affairs",
+   "topic": "training_program"
+  },
+  {
+   "id": 2,
+   "key": "facility",
+   "code": "QT",
+   "name_vi": "Phòng Quản trị Thiết bị",
+   "name_en": "Facilities & Asset Management",
+   "topic": "facility"
+  },
+  {
+   "id": 3,
+   "key": "others",
+   "code": "CTSV",
+   "name_vi": "Phòng Công tác Sinh viên",
+   "name_en": "Student Affairs",
+   "topic": "others"
+  }
+ ],
+ "test": {
+  "documents": 3166,
+  "correct": 2633,
+  "accuracy": 0.8316487681617183,
+  "macro": {
+   "precision": 0.7022146583141297,
+   "recall": 0.7329377095418098,
+   "f1": 0.7148794078200364
+  },
+  "weighted": {
+   "precision": 0.8400568892550195,
+   "recall": 0.8316487681617183,
+   "f1": 0.8341991581861293
+  },
+  "per_class": [
+   {
+    "key": "lecturer",
+    "precision": 0.9237832874196511,
+    "recall": 0.8786026200873363,
+    "f1": 0.900626678603402,
+    "support": 2290
+   },
+   {
+    "key": "training_program",
+    "precision": 0.6200873362445415,
+    "recall": 0.7447552447552448,
+    "f1": 0.6767275615567911,
+    "support": 572
+   },
+   {
+    "key": "facility",
+    "precision": 0.8333333333333334,
+    "recall": 0.9310344827586207,
+    "f1": 0.8794788273615635,
+    "support": 145
+   },
+   {
+    "key": "others",
+    "precision": 0.4316546762589928,
+    "recall": 0.37735849056603776,
+    "f1": 0.40268456375838924,
+    "support": 159
+   }
+  ],
+  "confusion_matrix": [
+   [
+    2012,
+    214,
+    10,
+    54
+   ],
+   [
+    114,
+    426,
+    8,
+    24
+   ],
+   [
+    4,
+    5,
+    135,
+    1
+   ],
+   [
+    48,
+    42,
+    9,
+    60
+   ]
+  ]
+ },
+ "validation": {
+  "macro_f1": 0.7119437252670202,
+  "accuracy": 0.8300694883133292
+ },
+ "cross_validation": {
+  "folds": 5,
+  "accuracy_mean": 0.8341914553646813,
+  "accuracy_std": 0.004184201539709906,
+  "macro_f1_mean": 0.7104728906400365,
+  "macro_f1_std": 0.007512818307620853
+ },
+ "calibration": {
+  "temperature": 3.946509132271787,
+  "ece_before": 0.11639128703222769,
+  "ece_after": 0.043319900944375545
+ },
+ "baselines": [
+  {
+   "model": "Multinomial NB (ours, deployed)",
+   "accuracy": 0.8316487681617183,
+   "macro_f1": 0.7148794078200364,
+   "weighted_f1": 0.8341991581861293,
+   "train_seconds": 0.4872883610005374
+  },
+  {
+   "model": "Majority class",
+   "accuracy": 0.7233101705622236,
+   "macro_f1": 0.20986070381231672,
+   "weighted_f1": 0.6071775258751805,
+   "train_seconds": 0.00040542899660067633
+  },
+  {
+   "model": "Bernoulli NB",
+   "accuracy": 0.8126974099810487,
+   "macro_f1": 0.6405565970545914,
+   "weighted_f1": 0.8009860509618483,
+   "train_seconds": 0.004154594003921375
+  },
+  {
+   "model": "Complement NB",
+   "accuracy": 0.848389134554643,
+   "macro_f1": 0.7048559110708132,
+   "weighted_f1": 0.8422541392033486,
+   "train_seconds": 0.003611927997553721
+  },
+  {
+   "model": "Logistic Regression (TF-IDF)",
+   "accuracy": 0.8171193935565382,
+   "macro_f1": 0.7280131040074135,
+   "weighted_f1": 0.8307210948528235,
+   "train_seconds": 8.22381561799557
+  },
+  {
+   "model": "Linear SVM (TF-IDF)",
+   "accuracy": 0.8566013897662665,
+   "macro_f1": 0.7460979000273334,
+   "weighted_f1": 0.8564645827100341,
+   "train_seconds": 0.165850383003999
+  }
+ ],
+ "grid_search": {
+  "configurations": 320,
+  "top": [
+   {
+    "tau": "0.6",
+    "stopwords": false,
+    "ngram": 2,
+    "min_df": 1,
+    "fit_prior": false,
+    "alpha": 0.2,
+    "vocab": 33830,
+    "val_macro_f1": 0.7119437252670202,
+    "val_accuracy": 0.8300694883133292
+   },
+   {
+    "tau": "0.45",
+    "stopwords": false,
+    "ngram": 2,
+    "min_df": 1,
+    "fit_prior": false,
+    "alpha": 0.1,
+    "vocab": 36973,
+    "val_macro_f1": 0.7115392435166901,
+    "val_accuracy": 0.8281743524952622
+   },
+   {
+    "tau": "none",
+    "stopwords": false,
+    "ngram": 2,
+    "min_df": 1,
+    "fit_prior": false,
+    "alpha": 0.5,
+    "vocab": 29893,
+    "val_macro_f1": 0.709494351065035,
+    "val_accuracy": 0.8351231838281743
+   },
+   {
+    "tau": "0.6",
+    "stopwords": false,
+    "ngram": 2,
+    "min_df": 1,
+    "fit_prior": false,
+    "alpha": 0.1,
+    "vocab": 33830,
+    "val_macro_f1": 0.7079003382558643,
+    "val_accuracy": 0.8250157927984839
+   },
+   {
+    "tau": "0.45",
+    "stopwords": false,
+    "ngram": 2,
+    "min_df": 1,
+    "fit_prior": false,
+    "alpha": 0.05,
+    "vocab": 36973,
+    "val_macro_f1": 0.7049903296049718,
+    "val_accuracy": 0.8262792166771952
+   },
+   {
+    "tau": "none",
+    "stopwords": false,
+    "ngram": 2,
+    "min_df": 1,
+    "fit_prior": true,
+    "alpha": 0.05,
+    "vocab": 29893,
+    "val_macro_f1": 0.7047350248689783,
+    "val_accuracy": 0.8344914718888187
+   },
+   {
+    "tau": "none",
+    "stopwords": false,
+    "ngram": 2,
+    "min_df": 1,
+    "fit_prior": false,
+    "alpha": 0.2,
+    "vocab": 29893,
+    "val_macro_f1": 0.7036046347615205,
+    "val_accuracy": 0.8250157927984839
+   },
+   {
+    "tau": "0.3",
+    "stopwords": false,
+    "ngram": 2,
+    "min_df": 1,
+    "fit_prior": false,
+    "alpha": 0.2,
+    "vocab": 44349,
+    "val_macro_f1": 0.7033655450448199,
+    "val_accuracy": 0.8351231838281743
+   },
+   {
+    "tau": "none",
+    "stopwords": false,
+    "ngram": 2,
+    "min_df": 1,
+    "fit_prior": true,
+    "alpha": 0.1,
+    "vocab": 29893,
+    "val_macro_f1": 0.702394897270428,
+    "val_accuracy": 0.8344914718888187
+   },
+   {
+    "tau": "none",
+    "stopwords": false,
+    "ngram": 2,
+    "min_df": 1,
+    "fit_prior": true,
+    "alpha": 0.2,
+    "vocab": 29893,
+    "val_macro_f1": 0.7016738226301085,
+    "val_accuracy": 0.8370183196462413
+   }
+  ]
+ },
+ "errors": {
+  "pairs": [
+   {
+    "a": "TCCB",
+    "b": "ĐT",
+    "a_as_b": 214,
+    "b_as_a": 114,
+    "total": 328
+   },
+   {
+    "a": "TCCB",
+    "b": "CTSV",
+    "a_as_b": 54,
+    "b_as_a": 48,
+    "total": 102
+   },
+   {
+    "a": "ĐT",
+    "b": "CTSV",
+    "a_as_b": 24,
+    "b_as_a": 42,
+    "total": 66
+   },
+   {
+    "a": "TCCB",
+    "b": "QT",
+    "a_as_b": 10,
+    "b_as_a": 4,
+    "total": 14
+   },
+   {
+    "a": "ĐT",
+    "b": "QT",
+    "a_as_b": 8,
+    "b_as_a": 5,
+    "total": 13
+   },
+   {
+    "a": "QT",
+    "b": "CTSV",
+    "a_as_b": 1,
+    "b_as_a": 9,
+    "total": 10
+   }
+  ],
+  "examples": [
+   {
+    "text": "cho nhiều bài tập , cách hướng dẫn , tài liệu kỹ hơn .",
+    "actual": "training_program",
+    "predicted": "lecturer",
+    "confidence": 0.8428,
+    "tokens": [
+     "kỹ hơn",
+     "kỹ",
+     "cho nhiều",
+     "cách"
+    ]
+   },
+   {
+    "text": "wzjwz217 là thầy nào ?",
+    "actual": "others",
+    "predicted": "lecturer",
+    "confidence": 0.4374,
+    "tokens": [
+     "thầy"
+    ]
+   },
+   {
+    "text": "cô nhiệt tình , dạy có tâm .",
+    "actual": "training_program",
+    "predicted": "lecturer",
+    "confidence": 0.9666,
+    "tokens": [
+     "cô nhiệt_tình",
+     "nhiệt_tình",
+     "có tâm",
+     "dạy có"
+    ]
+   },
+   {
+    "text": "bài tập thầy giảng rất hay .",
+    "actual": "training_program",
+    "predicted": "lecturer",
+    "confidence": 0.978,
+    "tokens": [
+     "giảng rất",
+     "thầy giảng",
+     "thầy",
+     "rất hay"
+    ]
+   },
+   {
+    "text": "quá nhiều lý thuyết , ít giải bài tập .",
+    "actual": "lecturer",
+    "predicted": "training_program",
+    "confidence": 0.6512,
+    "tokens": [
+     "nhiều lý_thuyết",
+     "lý_thuyết",
+     "quá nhiều",
+     "bài_tập"
+    ]
+   },
+   {
+    "text": "thầy cho chép lý thuyết chung chung quá !",
+    "actual": "lecturer",
+    "predicted": "training_program",
+    "confidence": 0.5368,
+    "tokens": [
+     "chép lý_thuyết",
+     "chung chung",
+     "chung",
+     "lý_thuyết"
+    ]
+   },
+   {
+    "text": "cô cho làm đồ án nhóm với lại cho bài tập theo từng tuần nên sinh viên có thời gian sắp xếp để làm bài .",
+    "actual": "lecturer",
+    "predicted": "training_program",
+    "confidence": 0.9538,
+    "tokens": [
+     "đồ_án nhóm",
+     "theo từng",
+     "có thời_gian",
+     "từng tuần"
+    ]
+   },
+   {
+    "text": "đôi lúc sinh viên theo không kịp .",
+    "actual": "others",
+    "predicted": "lecturer",
+    "confidence": 0.5469,
+    "tokens": [
+     "sinh_viên",
+     "đôi_lúc",
+     "kịp",
+     "sinh_viên theo"
+    ]
+   },
+   {
+    "text": "không biết được chính xác bao giờ học thật để đi học .",
+    "actual": "training_program",
+    "predicted": "others",
+    "confidence": 0.7244,
+    "tokens": [
+     "bao_giờ học",
+     "bao_giờ",
+     "thật để",
+     "để đi"
+    ]
+   },
+   {
+    "text": "thầy nên quan tâm mức độ khó của từng câu và phân bổ thời gian hợp lý , hơn là cho một cái đề thi mức độ xử lý như nhau nhưng rải rác quá nhiều , khiến chúng em thi trên giấy vô cùng khó khăn .",
+    "actual": "lecturer",
+    "predicted": "training_program",
+    "confidence": 0.9987,
+    "tokens": [
+     "thi trên",
+     "rải",
+     "mức_độ khó",
+     "từng câu"
+    ]
+   },
+   {
+    "text": "giờ là 2014 rồi !",
+    "actual": "others",
+    "predicted": "training_program",
+    "confidence": 0.3359,
+    "tokens": [
+     "giờ",
+     "là"
+    ]
+   },
+   {
+    "text": "chất lượng môn tốt , em không ý kiến .",
+    "actual": "training_program",
+    "predicted": "others",
+    "confidence": 0.7238,
+    "tokens": [
+     "ý_kiến",
+     "không ý_kiến",
+     "em không",
+     "em"
+    ]
+   },
+   {
+    "text": "bài giảng rõ ràng .",
+    "actual": "training_program",
+    "predicted": "lecturer",
+    "confidence": 0.5297,
+    "tokens": [
+     "giảng rõ_ràng",
+     "giảng",
+     "bài"
+    ]
+   },
+   {
+    "text": "chú thích những phần cần phải tập trung .",
+    "actual": "others",
+    "predicted": "lecturer",
+    "confidence": 0.417,
+    "tokens": [
+     "tập_trung",
+     "chú",
+     "những",
+     "phần"
+    ]
+   },
+   {
+    "text": "còn nhiều thiếu sót nhỏ .",
+    "actual": "lecturer",
+    "predicted": "facility",
+    "confidence": 0.6224,
+    "tokens": [
+     "nhiều thiếu_sót",
+     "còn nhiều",
+     "thiếu_sót",
+     "nhỏ"
+    ]
+   },
+   {
+    "text": "em thật sự không thích chấm bài bằng máy vì máy luôn có nhưng hạn chế nhất định .",
+    "actual": "training_program",
+    "predicted": "others",
+    "confidence": 0.845,
+    "tokens": [
+     "em thật_sự",
+     "vì máy",
+     "thích",
+     "không thích"
+    ]
+   },
+   {
+    "text": "giảng viên siết chặt hơn nữa việc báo cáo tiến độ , tránh tình trạng các nhóm bao che cho nhau .",
+    "actual": "lecturer",
+    "predicted": "facility",
+    "confidence": 0.6895,
+    "tokens": [
+     "che",
+     "tình_trạng các",
+     "che cho",
+     "việc báo_cáo"
+    ]
+   },
+   {
+    "text": "đôi lúc hơi sợ .",
+    "actual": "others",
+    "predicted": "lecturer",
+    "confidence": 0.5337,
+    "tokens": [
+     "sợ",
+     "đôi_lúc",
+     "hơi sợ",
+     "hơi"
+    ]
+   },
+   {
+    "text": "học thầy từ đầu học kỳ một đến tận hết học kỳ , quả là không sai .",
+    "actual": "lecturer",
+    "predicted": "others",
+    "confidence": 0.6203,
+    "tokens": [
+     "không sai",
+     "hết học",
+     "học kỳ",
+     "kỳ"
+    ]
+   },
+   {
+    "text": "tóm lại doubledot cô là giảng viên tệ nhất được học từ năm nhất đến bây giờ .",
+    "actual": "lecturer",
+    "predicted": "others",
+    "confidence": 0.3657,
+    "tokens": [
+     "từ năm",
+     "năm nhất",
+     "tóm lại",
+     "tệ"
+    ]
+   },
+   {
+    "text": "em thấy vấn đề điểm danh khi đi học là không hiệu quả .",
+    "actual": "lecturer",
+    "predicted": "others",
+    "confidence": 0.561,
+    "tokens": [
+     "vấn_đề điểm_danh",
+     "em thấy",
+     "đi học",
+     "em"
+    ]
+   },
+   {
+    "text": "vì giữa kỳ do em bỏ lở .",
+    "actual": "others",
+    "predicted": "training_program",
+    "confidence": 0.5321,
+    "tokens": [
+     "giữa_kỳ",
+     "bỏ",
+     "vì",
+     "giữa_kỳ do"
+    ]
+   },
+   {
+    "text": "em mong là có phần khảo sát môn học ở giữa kỳ chứ cuối kỳ thì môn học đã qua đi rồi .",
+    "actual": "others",
+    "predicted": "training_program",
+    "confidence": 0.9679,
+    "tokens": [
+     "môn_học",
+     "giữa_kỳ",
+     "có phần",
+     "em mong"
+    ]
+   },
+   {
+    "text": "sử dụng slide để hạn chế việc ghi chép quá nhiều .",
+    "actual": "lecturer",
+    "predicted": "facility",
+    "confidence": 0.4647,
+    "tokens": [
+     "sử_dụng slide",
+     "ghi_chép",
+     "slide để",
+     "sử_dụng"
+    ]
+   },
+   {
+    "text": "môn học này giúp chúng em hiểu ra những vấn đề cơ bản .",
+    "actual": "training_program",
+    "predicted": "others",
+    "confidence": 0.3982,
+    "tokens": [
+     "hiểu ra",
+     "này giúp",
+     "những vấn_đề",
+     "giúp chúng_em"
+    ]
+   },
+   {
+    "text": "nói còn nhỏ .",
+    "actual": "lecturer",
+    "predicted": "facility",
+    "confidence": 0.3426,
+    "tokens": [
+     "còn nhỏ",
+     "nhỏ",
+     "còn"
+    ]
+   },
+   {
+    "text": "hài lòng .",
+    "actual": "lecturer",
+    "predicted": "others",
+    "confidence": 0.4045,
+    "tokens": [
+     "hài_lòng"
+    ]
+   },
+   {
+    "text": "vì thời gian trong lớp tập trung hơn .",
+    "actual": "others",
+    "predicted": "training_program",
+    "confidence": 0.7153,
+    "tokens": [
+     "tập_trung",
+     "thời_gian",
+     "hơn",
+     "thời_gian trong"
+    ]
+   },
+   {
+    "text": "trời nóng .",
+    "actual": "others",
+    "predicted": "facility",
+    "confidence": 0.6618,
+    "tokens": [
+     "nóng",
+     "trời",
+     "trời nóng"
+    ]
+   },
+   {
+    "text": "slide thầy chiếu lên màn chiếu doubledot dày đặc chữ , nhìn không rõ ràng .",
+    "actual": "training_program",
+    "predicted": "facility",
+    "confidence": 0.8988,
+    "tokens": [
+     "chiếu",
+     "slide thầy",
+     "thầy chiếu",
+     "nhìn không"
+    ]
+   },
+   {
+    "text": "cần có phòng học chất lượng hơn , yên tĩnh để sinh viên có thể tiếp thu tốt hơn .",
+    "actual": "training_program",
+    "predicted": "facility",
+    "confidence": 0.9916,
+    "tokens": [
+     "phòng học",
+     "phòng",
+     "tĩnh",
+     "yên tĩnh"
+    ]
+   },
+   {
+    "text": "cần cập nhật trang thiết bị mô phỏng lại những quá trình được dạy .",
+    "actual": "facility",
+    "predicted": "training_program",
+    "confidence": 0.6043,
+    "tokens": [
+     "cần cập_nhật",
+     "những",
+     "cập_nhật",
+     "lại"
+    ]
+   },
+   {
+    "text": "phòng máy cũ , nhưng nhìn chung thì không có ảnh hưởng gì vì thầy dạy rất nhiệt tình .",
+    "actual": "facility",
+    "predicted": "lecturer",
+    "confidence": 0.7593,
+    "tokens": [
+     "thầy dạy",
+     "dạy rất",
+     "nhiệt_tình",
+     "rất nhiệt_tình"
+    ]
+   },
+   {
+    "text": "cài phầm mềm của khoa wzjwz189 cực kỳ khó chịu , không biết mình sai chỗ nào .",
+    "actual": "facility",
+    "predicted": "others",
+    "confidence": 0.6518,
+    "tokens": [
+     "sai",
+     "cực_kỳ",
+     "biết",
+     "biết mình"
+    ]
+   },
+   {
+    "text": "cung cấp giáo trình đầy đủ , phiên bản có thể xem được trên máy tính pdf hoặc doc .",
+    "actual": "training_program",
+    "predicted": "facility",
+    "confidence": 0.5728,
+    "tokens": [
+     "được trên",
+     "phiên_bản",
+     "máy_tính",
+     "pdf"
+    ]
+   },
+   {
+    "text": "tồi tệ .",
+    "actual": "others",
+    "predicted": "facility",
+    "confidence": 0.3591,
+    "tokens": [
+     "tệ"
+    ]
+   },
+   {
+    "text": "tài liệu phục vụ học tập còn ít .",
+    "actual": "training_program",
+    "predicted": "facility",
+    "confidence": 0.433,
+    "tokens": [
+     "phục_vụ học",
+     "phục_vụ",
+     "tập còn",
+     "còn"
+    ]
+   },
+   {
+    "text": "thao tác giáo án điện tử và các phần mềm hỗ trợ nhiều hơn .",
+    "actual": "others",
+    "predicted": "facility",
+    "confidence": 0.6699,
+    "tokens": [
+     "các phần_mềm",
+     "hỗ_trợ",
+     "phần_mềm hỗ_trợ",
+     "phần_mềm"
+    ]
+   },
+   {
+    "text": "đề thi của thầy khá hay khi khai thác thực tiễn .",
+    "actual": "facility",
+    "predicted": "lecturer",
+    "confidence": 0.4861,
+    "tokens": [
+     "thầy",
+     "đề_thi",
+     "thầy khá",
+     "khá hay"
+    ]
+   },
+   {
+    "text": "sử dụng thời gian ở lớp hiệu quả .",
+    "actual": "facility",
+    "predicted": "lecturer",
+    "confidence": 0.3861,
+    "tokens": [
+     "sử_dụng thời_gian",
+     "thời_gian",
+     "hiệu_quả",
+     "lớp"
+    ]
+   },
+   {
+    "text": "các phần mềm sử dụng phiên bản quá cũ , nên update để phù hợp với chương trình đào tạo và thực hành của sinh viên ở nhà .",
+    "actual": "facility",
+    "predicted": "training_program",
+    "confidence": 0.9131,
+    "tokens": [
+     "đào_tạo",
+     "chương_trình đào_tạo",
+     "và thực_hành",
+     "với chương_trình"
+    ]
+   },
+   {
+    "text": "có nhiều thầy cô đến lớp không đúng giờ .",
+    "actual": "facility",
+    "predicted": "lecturer",
+    "confidence": 0.8822,
+    "tokens": [
+     "thầy",
+     "đến lớp",
+     "cô",
+     "thầy cô"
+    ]
+   },
+   {
+    "text": "lớp học ồn .",
+    "actual": "others",
+    "predicted": "facility",
+    "confidence": 0.5498,
+    "tokens": [
+     "học ồn",
+     "ồn",
+     "học"
+    ]
+   },
+   {
+    "text": "sẽ có thông báo đi học cụ thể trên phòng máy để sửa chữa bài tập cho những ai chưa hiểu rõ cách làm .",
+    "actual": "facility",
+    "predicted": "training_program",
+    "confidence": 0.9443,
+    "tokens": [
+     "thông_báo",
+     "bài_tập cho",
+     "bài_tập",
+     "chưa hiểu"
+    ]
+   },
+   {
+    "text": "ít có thời gian thực hành bằng thiết bị thật , mong nhà trường tạo điều kiện để sinh viên được thực hành nhiều hơn .",
+    "actual": "facility",
+    "predicted": "training_program",
+    "confidence": 0.8483,
+    "tokens": [
+     "thực_hành nhiều",
+     "có thời_gian",
+     "thời_gian",
+     "nhiều hơn"
+    ]
+   }
+  ]
+ }
+}

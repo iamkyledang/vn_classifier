@@ -1,0 +1,130 @@
+{
+  "generatedBy": "scripts/vendor-libs.mjs",
+  "libraries": [
+    {
+      "name": "pdf.js",
+      "version": "4.0.379",
+      "license": "Apache-2.0",
+      "files": {
+        "pdfjs/pdf.min.mjs": {
+          "url": "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.min.mjs",
+          "bytes": 305665,
+          "sha256": "61c2ab9c464aabd52ae06ed7d175949c78f2b476cf477cab55a80ae9a6ce12d2"
+        },
+        "pdfjs/pdf.worker.min.mjs": {
+          "url": "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.worker.min.mjs",
+          "bytes": 1029136,
+          "sha256": "c0408d13d3a128743ea53b0162205487c27ad8312bef6b97eb5b4a07e27395c3"
+        },
+        "pdfjs/LICENSE": {
+          "url": "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/LICENSE",
+          "bytes": 10174,
+          "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+        }
+      }
+    },
+    {
+      "name": "mammoth.js",
+      "version": "1.8.0",
+      "license": "BSD-2-Clause",
+      "files": {
+        "mammoth/mammoth.browser.min.js": {
+          "url": "https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js",
+          "bytes": 642194,
+          "sha256": "deb07bf230d1cb3e190bc5adc6743f35c6531b6571d1e5469b24f452a7f0f4ab"
+        },
+        "mammoth/LICENSE": {
+          "url": "https://cdn.jsdelivr.net/npm/mammoth@1.8.0/LICENSE",
+          "bytes": 1307,
+          "sha256": "6663bbd049205d38a496ccacb412a151980b444627d38de218b3b809aef330f1"
+        }
+      }
+    },
+    {
+      "name": "Chart.js",
+      "version": "4.4.4",
+      "license": "MIT",
+      "files": {
+        "chartjs/chart.umd.min.js": {
+          "url": "https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js",
+          "bytes": 205749,
+          "sha256": "b38076762f7363bc9e912b68b8e034826798db5df26bb61f000ec2e7a3137bc7"
+        },
+        "chartjs/LICENSE.md": {
+          "url": "https://cdn.jsdelivr.net/npm/chart.js@4.4.4/LICENSE.md",
+          "bytes": 1093,
+          "sha256": "41a84aa2caba645f966a18d9c2056b73e6d3a81d80bc0046bc0011a2634d4cce"
+        }
+      }
+    },
+    {
+      "name": "tesseract.js (+ core 5.1.1, best_int vie/eng language data)",
+      "version": "5.1.1",
+      "license": "Apache-2.0",
+      "files": {
+        "tesseract/tesseract.min.js": {
+          "url": "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",
+          "bytes": 66695,
+          "sha256": "a8e29918d098b2b06e1012bdaeffb4aec0445c5d5654709023e0bd1f442a80e8"
+        },
+        "tesseract/worker.min.js": {
+          "url": "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js",
+          "bytes": 123724,
+          "sha256": "aca1229639fc9907d86f96e825955a2b7c5716d17f3bc3acd71f9c7ab66181fc"
+        },
+        "tesseract/core/tesseract-core-simd-lstm.wasm.js": {
+          "url": "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/tesseract-core-simd-lstm.wasm.js",
+          "bytes": 3938657,
+          "sha256": "ce20eda9533cbed1e6c2b4276fbae1e0adc61b6754b5513084be601787b457cf"
+        },
+        "tesseract/core/tesseract-core-lstm.wasm.js": {
+          "url": "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/tesseract-core-lstm.wasm.js",
+          "bytes": 3938277,
+          "sha256": "8f04aa0cc81e7bde33f80e92fa01a7a665f0b4884d098acf5de9c7104a11dfaa"
+        },
+        "tesseract/lang/vie.traineddata.gz": {
+          "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/vie@1.0.0/4.0.0_best_int/vie.traineddata.gz",
+          "bytes": 1423003,
+          "sha256": "2284f610f262a1b19ec8df9f196b9ff6ce38ddb4a66329e998941df4b8961c8d"
+        },
+        "tesseract/lang/eng.traineddata.gz": {
+          "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int/eng.traineddata.gz",
+          "bytes": 2952873,
+          "sha256": "45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91"
+        },
+        "tesseract/LICENSE.md": {
+          "url": "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/LICENSE.md",
+          "bytes": 11357,
+          "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+        }
+      }
+    },
+    {
+      "name": "Inter font (variable, latin + latin-ext + vietnamese)",
+      "version": "4 (Google Fonts v20)",
+      "license": "OFL-1.1",
+      "files": {
+        "inter/inter-latin.woff2": {
+          "url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+          "bytes": 48256,
+          "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+        },
+        "inter/inter-latin-ext.woff2": {
+          "url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2",
+          "bytes": 85068,
+          "sha256": "34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956"
+        },
+        "inter/inter-vietnamese.woff2": {
+          "url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7SUc.woff2",
+          "bytes": 10252,
+          "sha256": "5c66f9e07e90c6d4ac4922cc68d60de26c17b1858e677fb5e603fce3952b3ff2"
+        },
+        "inter/LICENSE.txt": {
+          "url": "https://raw.githubusercontent.com/rsms/inter/v4.0/LICENSE.txt",
+          "bytes": 4380,
+          "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
+        }
+      }
+    }
+  ]
+}

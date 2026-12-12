@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="VN-Classifier banner">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4f7fb"/>
+      <stop offset="1" stop-color="#eaf2fc"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="320" rx="24" fill="url(#bg)"/>
+  <rect x="0.5" y="0.5" width="1279" height="319" rx="24" fill="none" stroke="#d6e6f8"/>
+  <rect x="96" y="96" width="128" height="128" rx="28" fill="#1f5fae"/>
+  <text x="160" y="178" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="52" font-weight="700" fill="#fff" text-anchor="middle">VN</text>
+  <text x="272" y="150" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="64" font-weight="700" fill="#1b2533">VN-Classifier</text>
+  <text x="274" y="200" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="26" fill="#475569">Naive Bayes routing of Vietnamese documents to university departments</text>
+  <g font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" font-weight="600">
+    <rect x="274" y="226" width="176" height="36" rx="18" fill="#fff" stroke="#d6e6f8"/>
+    <text x="362" y="250" fill="#1f5fae" text-anchor="middle">thiết_bị  +8.08</text>
+    <rect x="462" y="226" width="196" height="36" rx="18" fill="#fff" stroke="#d6e6f8"/>
+    <text x="560" y="250" fill="#1f5fae" text-anchor="middle">phòng_máy  +3.66</text>
+    <rect x="670" y="226" width="220" height="36" rx="18" fill="#1f5fae"/>
+    <text x="780" y="250" fill="#fff" text-anchor="middle">→ Facilities  99.9%</text>
+  </g>
+  <g opacity="0.9">
+    <rect x="980" y="78" width="200" height="34" rx="8" fill="#fff" stroke="#e2e8f0"/><rect x="980" y="78" width="184" height="34" rx="8" fill="#1f5fae" opacity="0.18"/>
+    <text x="992" y="101" font-family="Inter, Arial, sans-serif" font-size="15" fill="#1b2533">TCCB</text>
+    <rect x="980" y="124" width="200" height="34" rx="8" fill="#fff" stroke="#e2e8f0"/><rect x="980" y="124" width="150" height="34" rx="8" fill="#1f5fae" opacity="0.18"/>
+    <text x="992" y="147" font-family="Inter, Arial, sans-serif" font-size="15" fill="#1b2533">ĐT</text>
+    <rect x="980" y="170" width="200" height="34" rx="8" fill="#fff" stroke="#e2e8f0"/><rect x="980" y="170" width="186" height="34" rx="8" fill="#1f5fae" opacity="0.45"/>
+    <text x="992" y="193" font-family="Inter, Arial, sans-serif" font-size="15" fill="#1b2533">QT</text>
+    <rect x="980" y="216" width="200" height="34" rx="8" fill="#fff" stroke="#e2e8f0"/><rect x="980" y="216" width="80" height="34" rx="8" fill="#e07b39" opacity="0.3"/>
+    <text x="992" y="239" font-family="Inter, Arial, sans-serif" font-size="15" fill="#1b2533">CTSV</text>
+  </g>
+</svg>
