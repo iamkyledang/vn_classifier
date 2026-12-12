@@ -1,0 +1,95 @@
+% !TeX root = ../main.tex
+\chapter{System Design}\label{ch:design}
+\begin{samepage}
+\section{Architecture and component responsibilities}
+VN-Classifier separates offline model development from browser operation. A Python pipeline learns from the corpus and exports a model file. A static web application then downloads the model and runs it in each user's browser. There is no application server and no database. GitHub Pages only hosts files. The user's device performs classification and generates explanations. It also stores feedback and runs local re-training. Figure~\ref{fig:architecture} shows the whole system.
+\end{samepage}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.9\linewidth]{figures/architecture.png}
+\caption{System architecture of VN-Classifier.}\label{fig:architecture}
+\end{figure}
+
+The upper left zone is the offline training pipeline. It turns the UIT-VSFC dataset into the model file \file{model.json}. A \texttt{git push} sends the file to GitHub, where automated tests run and GitHub Pages publishes the website. The lower zone is the browser. Users of four roles open their role-based pages. These pages call shared services, which in turn call the Naive Bayes model. File readers extract text from uploads. Browser storage keeps records and feedback. A re-training worker learns from that feedback and produces new model versions. The orange arrows mark this feedback loop.
+
+
+\begin{table}[!htbp]\centering\small
+\caption{Main components of the system.}\label{tab:components}
+\begin{tabularx}{\linewidth}{@{}P{3.1cm}P{4.4cm}L@{}}\toprule
+Component & Location & Responsibility\\\midrule
+Training notebook & \file{notebooks/}\newline\file{train_naive_bayes.ipynb} & Data analysis, training, model selection, evaluation and export.\\
+Python package & \file{vn_classifier/} & The reference implementation and a command-line tool. The notebook writes it.\\
+Model files & \file{web/assets/model/} & The model in \file{model.json} and its test results in \file{metrics.json}.\\
+Role-based pages & \file{web/*.html}, \file{web/js/pages/} & One controller per screen, guarded by the role check.\\
+Services & \file{web/js/lib/} & Sign-in, documents, model versions, file reading, storage and audit log.\\
+Model core & \file{web/js/core/} & Preprocessing, Naive Bayes and metrics corresponding to the Python implementation.\\
+Re-training worker & \file{web/js/workers/} & Trains and evaluates new versions without freezing the page.\\
+Libraries & \file{web/vendor/} & pdf.js, mammoth.js, tesseract.js, Chart.js and the Inter font, all stored with the site.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+The browser libraries and their required assets are stored with the website. This removes the need for a third-party content delivery network during the documented workflows. A local HTTP server can provide the same files without an external connection. The browser tests also check for requests to another host. This deployment choice concerns dependency loading and should be distinguished from opening an HTML file directly from disk.
+
+Controllers handle interactions while the model core performs preprocessing and scoring. Shared services supply the same local records to the queue and executive report. Reference fixtures can check the core independently of a particular screen.
+
+\begin{samepage}
+\section{Document processing and the shared model format}
+A document enters the system through an upload or pasted text. The extraction service prepares readable content before the model receives it. The website first extracts the text. It uses pdf.js for PDF text layers and mammoth.js for Word documents. Images pass through Tesseract with Vietnamese and English recognition. The user can then correct the extracted text and the title. Confirmation passes the reviewed text to the model core. The core produces four probabilities and the evidence words before the website stores the record and opens the Results screen.
+\end{samepage}
+
+The extraction paths have different limits. A PDF without a text layer does not become readable merely because the model accepts PDF uploads. The image-recognition path must first produce text that the user can inspect. Poor reading order or recognition errors may alter the model's features. Keeping the editable text between extraction and classification gives the reviewer a chance to correct these problems.
+
+The upload limit is 15 MiB. Accepting a file within that limit does not guarantee accurate extraction. A scanned PDF requires conversion to images before the image-recognition path can be used. Text should be inspected for missing words and reading-order problems because those changes affect both the prediction and its explanation.
+
+The model file is plain JSON. Table~\ref{tab:modeljson} describes its fields. The JavaScript and the Python code read exactly the same file.
+
+\begin{table}[!htbp]\centering\small
+\caption{Fields of \file{model.json}.}\label{tab:modeljson}
+\begin{tabularx}{\linewidth}{@{}P{3cm}L@{}}\toprule
+Field & Content\\\midrule
+\file{format}, \file{version} & The format name \file{vn-classifier/multinomial-nb@1} and the model version.\\
+\file{labels} & The four departments with their codes and English and Vietnamese names.\\
+\file{config} & The selected settings, such as $\alpha$, the prior, the feature type and the temperature.\\
+\file{phrases} & The compound words of the two segmentation passes.\\
+\file{stopwords} & The stop-word list. The final model does not apply it.\\
+\file{vocab} & The 36,335 features.\\
+\file{log_prior}, \file{log_likelihood} & One log prior per class and a table of $4\times36{,}335$ log probabilities.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+The vocabulary ordering is as important as the numerical values. Each array index must refer to the same feature in every class. The phrase tables also travel with the parameters so that inference uses the segmentation associated with fitting. The shared format transfers a complete fitted representation instead of asking the browser to reconstruct it from the corpus.
+
+\begin{samepage}
+\section{Feedback, model versions and browser persistence}
+A new document starts as pending. A Department Head can review each of the four predictions separately and mark it as correct, related or incorrect. The final routing form then records the primary department, any related units and an optional note. The form also records whether the reviewer agreed with the model. After this step the document becomes reviewed. Its primary department is now a labelled example that a Data Scientist can add to the training data.
+\end{samepage}
+
+Each stored prediction keeps the version of the model that produced it. Activating a new version does not rewrite old predictions. An Administrator can explicitly re-classify a document to store a replacement result. The version field helps explain why two records may have different suggestions even when viewed under the same currently active model. It is not a complete immutable history of every previous prediction.
+
+\begin{table}[!htbp]\centering\small
+\caption{Data stored in the browser.}\label{tab:storage}
+\begin{tabularx}{\linewidth}{@{}P{3.6cm}L@{}}\toprule
+Store & Content\\\midrule
+Users and session & Name, email, role, department, salted password hash and active flag of each account.\\
+Documents & Text, source file, prediction, reviews and final routing of each document.\\
+Model registry & The active version and the history of versions trained in the browser.\\
+Audit log & The latest 500 actions, such as sign-ins, uploads, reviews, training and admin changes.\\
+IndexedDB models & The full model file of each version trained in the browser.\\\bottomrule
+\end{tabularx}
+\end{table}
+The website keeps its records in the browser. Small records live in \file{localStorage}, and the large files of browser-trained models live in IndexedDB. Table~\ref{tab:storage} lists the stored data.
+The two storage mechanisms support a self-contained demonstration on one browser profile. They do not synchronize records across devices or separate origins. Clearing site data removes the local documents and custom model specifications. These consequences matter when interpreting the interface as a workflow for several offices. A shared service would need durable persistence and explicit retention rules before staff could rely on a common queue.
+
+\begin{samepage}
+\section{Access control and design trade-offs}
+The account roles organize the website around four responsibilities. Department Heads review documents while Data Scientists inspect and retrain models. The Board of Directors views the executive report. Administrators manage accounts and local system records. Page guards make those responsibilities visible and reduce irrelevant controls during a task.
+\end{samepage}
+
+Passwords are stored as salted SHA-256 hashes. Every page checks the role of the signed-in user before it renders. During the documented classification workflow the model processes document text on the user's device without sending it to a remote inference service.
+
+These protections fit an academic demonstration but they are not strong security. A user controls their own browser and could change its code or storage. The role checks therefore guide the workflow without creating an authoritative access boundary. A production system would need server-side sign-in and authorization alongside shared document storage. The model registry and audit log would also need a durable authority rather than editable local records.
+
+Browser persistence has a further operational limit. Clearing site data removes local documents and custom model versions. Opening the website on another device does not recreate the first device's review queue. A shared deployment would need an explicit policy for retention and synchronization before several offices could use the same records reliably.
+
+The remaining design choices favor an inspectable demonstration. Multinomial Naive Bayes fits a compact count-based representation with additive evidence. Statistical segmentation can run consistently in both languages without a separate tokenizer service. Background training uses a Web Worker so the page can continue to respond. Bundled dependencies let the local server supply the required assets without another host.
+

@@ -1,0 +1,14 @@
+% !TeX root = ../main.tex
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\markboth{Abstract}{Abstract}
+VN-Classifier is a web system that suggests which university department should handle a Vietnamese document. It uses a Multinomial Naive Bayes classifier and shows the words behind every suggestion. A Department Head makes the final routing decision, and each decision can later improve the model.
+
+The model learns from the UIT-VSFC corpus of 16,175 student-feedback sentences. Its four topic labels are mapped to four university offices. The labels cover personnel matters and academic programmes. They also cover facilities and general student affairs. Each text is normalised, segmented into Vietnamese words with a statistical method and turned into counts of words and word pairs. A search over 320 settings on the validation split selected the final model.
+
+On 3,166 held-out test sentences the model reaches an accuracy of 83.2\% and a macro-F1 of 0.715. Temperature scaling lowers the expected calibration error from 0.116 to 0.043. A linear support vector machine scores about three macro-F1 points higher. Naive Bayes offers a direct decomposition of its class scores into word contributions. The interface uses this property to make suggestions easier to inspect. Student Affairs remains the weakest class with an F1 of 0.403.
+
+The system needs no application server. A Python notebook trains the model and exports a single JSON file. GitHub Actions tests every change, and GitHub Pages hosts the website. The browser then reads uploaded files, classifies them, explains the result and stores the feedback. It can even train and compare new model versions. Four roles use separate interfaces. They are the Department Head, the Data Scientist, the Board of Directors and the Administrator.
+
+\noindent Keywords. Vietnamese text classification, Multinomial Naive Bayes, document routing, explainable artificial intelligence, human in the loop, static web application.
+\clearpage

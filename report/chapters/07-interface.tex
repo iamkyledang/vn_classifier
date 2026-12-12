@@ -1,0 +1,107 @@
+% !TeX root = ../main.tex
+% Use the remaining space after Chapter 6 instead of forcing a fresh page.
+\par\FloatBarrier\Needspace{18\baselineskip}
+\let\reportClearForChapter\clearforchapter
+\renewcommand*{\clearforchapter}{\par\addvspace{1.5\baselineskip}}
+\chapter{User Interface}\label{ch:interface}
+\let\clearforchapter\reportClearForChapter
+\thispagestyle{fancy}
+This chapter follows the website role by role. The screenshots come from the running application after signing in with the demo accounts and using its controls. The shared navigation and card layout preserve the structure introduced by the Figma mockup. Focused crops of the sign-in form and dialogs remove unused background while preserving the displayed controls.
+
+\begin{samepage}
+\section{Sign-in}
+Every user starts at the sign-in page in Figure~\ref{fig:01-login}. The form asks for an email address and password. A successful sign-in opens the home page assigned to the account's role. An unsuccessful attempt leaves the user at the form with an error message. The page does not list the demonstration credentials. They are provided in the Project Information section and the repository README so the entry screen remains focused on authentication.
+\end{samepage}
+
+\screen[0.42]{01-login}{Sign-in form.}{0.25}
+
+\begin{samepage}
+\section{Department Head}
+The dashboard in Figure~\ref{fig:02-dashboard} is the review queue. Each record combines a document title with a short text preview and a suggested department. The confidence indicator helps a reviewer notice uncertain suggestions before opening the full result. Status and department filters narrow the queue while text search finds a particular record. These controls support different review priorities without changing the model's stored prediction.
+\end{samepage}
+
+\screen{02-dashboard}{Dashboard with the document review queue.}{0.42}
+
+A new document is added on the upload page in Figure~\ref{fig:03-upload}. The user chooses a supported file or pastes text directly. Extraction is followed by an editable title and text form. This intermediate step allows the reviewer to correct reading errors before they affect the features passed to the model. Classification begins only after the text is confirmed. Recently added records provide a route back to earlier submissions.
+
+\screen{03-upload}{Upload page after pasting a complaint about a computer room.}{0.42}
+
+The Results page in Figure~\ref{fig:04-results} brings the document and the model output together. All four probabilities refer to the same input. The document preview marks supporting words and the evidence panel lists their positive score contributions against the runner-up. The preprocessing panel exposes the segmented tokens and compound words used by inference. Reading these panels together helps the reviewer connect a suggestion to the submitted wording rather than relying on confidence alone.
+
+The computer-room example is assigned to Facilities and Asset Management. Its evidence includes the projector term and phrases about heat and broken equipment. Stop-word removal is shown as disabled because that is the active model setting. The page also reports unseen features. These details explain the actual configuration and should not be read as a fixed preprocessing recipe that every future version must use.
+
+\screen{04-results}{Results page with predictions, word evidence and preprocessing.}{0.46}
+
+Each department in the prediction panel has a Review control. Figure~\ref{fig:05-prediction-review} shows the dialog for one candidate. The reviewer can mark that department as correct or related. An incorrect verdict can identify a different department and include a note. This interaction records an opinion about a particular candidate. It remains separate from the document-level decision about which office should take primary responsibility.
+
+\screen[0.48]{05-prediction-review}{Review dialog for a single prediction.}{0.30}
+
+The Routing feedback page in Figure~\ref{fig:06-feedback} records the final decision. The reviewer chooses one primary department and can notify related units such as the Finance Office. A note explains any practical reason for involving those units. The form also states whether the selected primary department agrees with the model. Submission changes the record to reviewed and makes its primary label available to the feedback-training mechanism. Related units do not become additional model classes.
+
+\screen[0.94]{06-feedback}{Routing feedback with a primary department and related units.}{0.42}
+
+\FloatBarrier
+\begin{samepage}
+\section{Data Scientist}
+The model workspace in Figure~\ref{fig:07-workspace} evaluates the deployed model on the packaged test sentences. Its verification badge confirms the reproduced count of 2,633 correct predictions out of 3,166. Summary metrics sit above the department results and confusion matrix. The configuration and version history explain which settings produced those results. Keeping these elements in one workspace helps a Data Scientist compare performance with the actual model parameters.
+\end{samepage}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.98\linewidth,height=.58\textheight,keepaspectratio]{screenshots/07-workspace.png}
+\caption{Model workspace with metrics, confusion matrix and configuration.}\label{fig:07-workspace}
+\end{figure}
+
+A confusion-matrix cell opens examples for its actual and predicted classes. The pair view in Figure~\ref{fig:08-error-analysis} groups errors in both directions. It includes test sentences and features favoring the wrong prediction. These examples help distinguish ambiguous wording from a possible preprocessing problem. They explain a measured confusion but do not establish that changing one displayed token would improve the model across the corpus.
+
+\screen{08-error-analysis}{Error analysis for the most confused pair of departments.}{0.40}
+
+\begin{samepage}
+The training dialog in Figure~\ref{fig:09-training-setup} configures a new version before work begins. It exposes the main count-model settings and optional calibration. The Data Scientist can also choose whether to include collected feedback and whether to activate the result immediately. Training runs in a worker so the page can continue to show progress. The new version remains local until it is reproduced and published through the deployment process.\par
+\end{samepage}
+
+\screen[0.55]{09-training-setup}{Training dialog for a new model version.}{0.30}
+
+\FloatBarrier
+\begin{samepage}
+\section{Board of Directors}
+The executive report in Figure~\ref{fig:10-executive} gives management an overview of document activity. It brings together volumes and pending reviews with the agreement rate on reviewed records. Separate model metrics summarize the packaged test evaluation. Charts show department distribution and review outcomes alongside submission dates and confidence. The period control changes the displayed activity window. Export and print controls make the information available outside the page.
+\end{samepage}
+
+Operational agreement and model accuracy answer different questions. Agreement records how often reviewers accepted the suggestion among the documents they reviewed. Test accuracy compares predictions with the corpus labels. Neither the volume of demonstration documents nor their agreement rate measures the performance of a real university service.
+
+\screen{10-executive}{Executive report for the Board of Directors.}{0.52}
+
+\FloatBarrier
+\clearpage
+\begin{samepage}
+\section{Administrator}
+The administration page in Figure~\ref{fig:11-admin} manages local accounts. An Administrator can change account details and status or reset a password. Other tabs provide document controls and system settings. Keeping these actions outside the Department Head workflow reduces the number of controls shown during routine review. Their effect is limited to the browser's stored demonstration data.
+\end{samepage}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.98\linewidth,height=.34\textheight,keepaspectratio]{screenshots/11-admin-detail.png}
+\caption{User management controls on the administration page.}\label{fig:11-admin}
+\end{figure}
+
+The audit tab in Figure~\ref{fig:12-audit} provides a chronological account of recorded actions. Entries identify the action and actor together with a timestamp and details. This helps explain a changed routing decision or model version. The log retains the latest 500 events and remains editable through browser storage. It supports inspection of the prototype rather than an immutable production audit.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.98\linewidth,height=.24\textheight,keepaspectratio]{screenshots/12-audit-detail.png}
+\caption{Audit log of recent actions.}\label{fig:12-audit}
+\end{figure}
+
+\clearpage
+\begin{samepage}
+\section{Mobile layout}
+Figure~\ref{fig:13-mobile-results} shows the Results page at a viewport width of 390 pixels. Two consecutive portions reproduce the tall capture at a readable scale. The panels stack in one column and navigation moves above the content. The document and preprocessing details appear before the prediction ranking and word evidence. The reading order therefore preserves the same review task as the desktop page. The capture demonstrates the example layout rather than a usability or accessibility study across devices.
+\end{samepage}
+
+\begin{figure}[H]\centering
+\begin{minipage}[t]{.46\linewidth}\vspace{0pt}\centering
+\includegraphics[width=5.4cm]{screenshots/13-mobile-top.png}
+\end{minipage}\hspace{.04\linewidth}
+\begin{minipage}[t]{.46\linewidth}\vspace{0pt}\centering
+\includegraphics[width=5.4cm]{screenshots/13-mobile-bottom.png}
+\end{minipage}
+\caption{Mobile Results page at a viewport width of 390 pixels, shown in two consecutive portions.}\label{fig:13-mobile-results}
+\end{figure}

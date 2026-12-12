@@ -1,0 +1,31 @@
+Build the report from this directory
+
+    latexmk -lualatex -synctex=1 -interaction=nonstopmode -halt-on-error main.tex
+
+Use a complete LuaLaTeX installation with luaotfload. The text fonts are TeX Gyre
+Termes and TeX Gyre Heros. Code and filenames use Noto Sans Mono so Vietnamese
+characters remain available.
+
+The report uses the original color images in figures/ and screenshots/. Titles,
+the table of contents and report text remain black. Focused color crops are used
+for the sign-in form, two dialogs, feedback form and administration panels. The mobile capture
+is shown in two consecutive portions at the same scale. Full captures remain
+in screenshots/.
+
+To regenerate the color detail crops with Python and Pillow
+
+    python3 scripts/prepare_figures.py
+
+The report's prose is split into chapter files included by main.tex. Names and
+project links remain in report-info.tex. Unfilled link and email entries remain
+unfilled until the corresponding details are provided.
+
+PDF-to-source navigation in VS Code
+
+Open main.tex and run "LaTeX Workshop: View LaTeX PDF file" from the Command
+Palette (Ctrl+Shift+P). Double-click rendered text in the LaTeX Workshop PDF
+viewer to open the corresponding source position, including chapter files.
+If the PDF was already open when settings changed, close its tab and reopen it
+with that command. Source mapping is generated in main.synctex.gz on each build.
+SyncTeX maps typeset text to source positions. Clicking an embedded screenshot
+locates its includegraphics command rather than text inside the image.

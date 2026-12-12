@@ -1,0 +1,130 @@
+% !TeX root = ../main.tex
+\chapter{Evaluation}\label{ch:evaluation}
+\begin{samepage}
+\section{Evaluation protocol and metrics}
+The selected model is evaluated on the official test split of 3,166 sentences. Its settings were chosen on validation data before the final model was fitted on training and validation together. The test labels were excluded from that offline fitting procedure. The comparison models use the same data partitions so their recorded results can be interpreted on a common task.
+\end{samepage}
+
+Five-fold cross-validation uses the training and validation data. Temperature fitting also uses validation data but the reported calibration error is measured on test predictions. Browser re-evaluation checks that the deployed artifact reproduces those predictions. It is a consistency check on the same evaluation set rather than an additional independent experiment.
+
+For each department $c$, let $\mathit{TP}_c$ be the number of its sentences that the model classifies correctly. Let $\mathit{FP}_c$ be the number of other sentences that the model wrongly assigns to $c$, and $\mathit{FN}_c$ the number of sentences of $c$ that the model sends elsewhere. Precision, recall and F1 are then defined as follows.
+\begin{equation}
+ P_c=\frac{\mathit{TP}_c}{\mathit{TP}_c+\mathit{FP}_c},\qquad
+ R_c=\frac{\mathit{TP}_c}{\mathit{TP}_c+\mathit{FN}_c},\qquad
+ F1_c=\frac{2\,P_c\,R_c}{P_c+R_c}
+\end{equation}
+Precision tells how often a suggestion for $c$ is right. Recall tells how many documents of $c$ the model finds. F1 is their harmonic mean. Accuracy is the share of all sentences that are classified correctly.
+
+The macro average gives every department the same weight. The weighted average weights each department by its number of sentences. Because the classes are so imbalanced, the project treats macro-F1 as its main metric.
+
+A good model should also report honest confidence. The expected calibration error (ECE)\citep{naeini} measures the gap between confidence and accuracy. The predictions are sorted into $M=10$ bins by their confidence. For each bin $B_m$, the accuracy and the average confidence are compared.
+\begin{equation}
+ \mathrm{ECE}=\sum_{m=1}^{M}\frac{|B_m|}{n}\,\bigl|\operatorname{acc}(B_m)-\operatorname{conf}(B_m)\bigr|
+\end{equation}
+An ECE of zero would mean that mean confidence matches accuracy within every occupied bin. It would not establish perfect calibration at each individual confidence value. The result also depends on the chosen binning and the evaluated sample. ECE is therefore reported alongside classification metrics rather than treated as proof that every confident prediction is reliable.
+
+\begin{samepage}
+\section{Predictive performance and baseline comparison}
+The model classifies 2,633 of the 3,166 test sentences correctly. Five-fold cross-validation on the training and validation data gives a similar macro-F1. This provides a useful check on variation across those folds. The configuration was selected before cross-validation so the result is not a nested estimate of the entire model-selection procedure.
+\end{samepage}
+
+
+
+Test accuracy is 0.832 and macro-F1 is 0.715. The weighted F1 is 0.834 because the large lecturer class contributes more heavily to that average. Cross-validation gives a macro-F1 of $0.711\pm0.008$ and accuracy of $0.834\pm0.004$. These figures describe variation over the recorded five folds. They are not confidence bounds for future administrative documents.
+
+Figure~\ref{fig:testeval} breaks the results down by department.
+
+
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{figures/test_evaluation.png}
+\caption{Confusion matrix and metrics per department on the test split.}\label{fig:testeval}
+\end{figure}
+
+Personnel and Faculty Affairs and Facilities and Asset Management are recognised well. Comments about lecturers are frequent and use typical words. Comments about facilities mention concrete objects such as rooms, air conditioners and projectors. Facilities reaches a recall of 0.931 even though it is the smallest class. The uniform prior prevents the observed class frequency from directly dominating the initial score. These results do not isolate how much of the facilities recall is caused by that choice.
+
+Academic Affairs and Personnel are often confused. Together they account for 328 of the 533 errors. Comments about teaching and comments about course content share many words. The test sentence ``cho nhiều bài tập, cách hướng dẫn, tài liệu kỹ hơn'' (give more exercises, clearer guidance and more detailed materials) is labelled as a training programme comment. The model reads it as a comment about a lecturer, because exercises and guidance usually come from the lecturer. Student Affairs is the weakest class with an F1 of 0.403. Its topic \file{others} collects comments outside the other three categories. That heterogeneity makes a consistent class-specific vocabulary harder to learn.
+
+The notebook trains five other models on the same features and splits. Table~\ref{tab:baselines} compares them\citep{sklearn}.
+
+\begin{table}[!htbp]\centering\small
+\caption{Comparison with baseline models on the test split.}\label{tab:baselines}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Model & Accuracy & Macro-F1 & Training time\\\midrule
+Majority class & 0.723 & 0.210 & ---\\
+Bernoulli Naive Bayes & 0.813 & 0.641 & below 0.01 s\\
+Complement Naive Bayes & 0.848 & 0.705 & below 0.01 s\\
+Multinomial Naive Bayes (deployed) & 0.832 & 0.715 & 0.49 s\\
+Logistic regression (TF-IDF) & 0.817 & 0.728 & 8.2 s\\
+Linear SVM (TF-IDF) & 0.857 & 0.746 & 0.17 s\\\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+The deployed model improves substantially on always guessing the largest class. It also outperforms Bernoulli Naive Bayes on macro-F1 in this experiment. Complement Naive Bayes reaches a higher accuracy but a lower macro-F1. The linear SVM has the highest macro-F1 with a lead of about 0.031 over the deployed model. Multinomial Naive Bayes is retained for its simple count-based representation and directly inspectable score contributions.
+
+This comparison does not establish the best possible configuration of every algorithm. The models share the prepared features but use different weighting or fitting procedures. Training times also belong to the recorded execution environment. They illustrate the cost of these particular runs rather than a universal runtime ranking.
+
+\begin{samepage}
+\section{Configuration effects, calibration and errors}
+The grid search also shows how much each design choice matters. Table~\ref{tab:ablation} compares the best validation macro-F1 with and without each choice.
+\end{samepage}
+
+\begin{table}[!htbp]\centering\small
+\caption{Best validation macro-F1 with and without each design choice.}\label{tab:ablation}
+\begin{tabular}{@{}lrr@{}}\toprule
+Design choice & With & Without\\\midrule
+Word segmentation with NPMI & 0.712 & 0.710\\
+Word pairs as features & 0.712 & 0.686\\
+Uniform class prior & 0.712 & 0.705\\
+Keeping the stop words & 0.712 & 0.700\\\bottomrule
+\end{tabular}
+\end{table}
+
+Word pairs show the largest difference in the best validation scores. They can capture short expressions such as \emph{quá nóng} (too hot) that a single-token representation loses. Keeping stop words and using a uniform prior also perform better in this search. Word segmentation shows a smaller difference because adjacent pairs already preserve some compound expressions. A segmented compound such as \file{máy_chiếu} also gives the evidence panel a readable unit.
+
+Each row compares the best configuration available under a constraint. Other settings may differ between the two columns. These results are summaries of the search space rather than controlled estimates of one isolated change. They support the selected combination without proving that each choice will help on another corpus.
+
+Figure~\ref{fig:calibration} compares mean predicted confidence with observed accuracy in the test confidence bins. Without calibration, the model is overconfident. Many predictions claim a confidence close to 100\% but are right less often. Temperature scaling with $T=3.95$ brings the curve close to the diagonal and lowers the ECE from 0.116 to 0.043.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.48\linewidth]{figures/calibration.png}
+\caption{Reliability diagram before and after temperature scaling.}\label{fig:calibration}
+\end{figure}
+
+Calibration has a limit. The temperature was fitted on short sentences. A long document contains many more features, so its scores are further apart. Its confidence therefore stays close to 100\% even after scaling. Reviewers should read the confidence of long documents with care.
+
+The temperature minimizes validation negative log-likelihood over 400 values on a geometric grid from 0.5 to 50. It is retained when the final count model is refitted on training and validation together. Test labels do not select it. A positive temperature preserves the score ranking so classification errors remain unchanged. ECE also averages across confidence bins and can hide differences between classes or document lengths. Its improvement supports confidence interpretation alongside inspection of the actual request.
+
+The demonstration file \file{04_de_nghi_ho_tro_sinh_vien.txt} asks for extracurricular activities and career advice alongside scholarship and certificate guidance. It represents a Student Affairs request but receives an Academic Affairs prediction with 99.9\% confidence. The strongest evidence includes \emph{nên được} (should be) and \emph{học bổng} (scholarship). This result illustrates how familiar suggestion vocabulary can favor the wrong topic. Reviewers can correct its routing. Any benefit from retraining on that correction still requires independent evaluation.
+
+\begin{samepage}
+\section{Software verification and limitations}
+Table~\ref{tab:tests} lists the repository's checks of mathematical consistency and browser interactions. These verify implementation behavior. Practical routing quality and staff efficiency require separate evaluation.
+\end{samepage}
+
+\begin{table}[!htbp]\centering\small
+\caption{Automated tests.}\label{tab:tests}
+\begin{tabularx}{\linewidth}{@{}P{3.2cm}rL@{}}\toprule
+Suite & Tests & What it checks\\\midrule
+Python package & 11 & Tokeniser, segmenter, Naive Bayes against a closed-form result and against scikit-learn, and the command-line tool.\\
+Parity tests & 6 & Shared token and probability fixtures, fitted vocabulary and rounded parameter agreement, and reproduced test confusion matrix.\\
+Browser tests & 11 & All four roles, the role guard, uploads of four file types, review, feedback, training and administration.\\
+Style checks & --- & ESLint and Prettier for the JavaScript code.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+
+
+Python tests cover preprocessing and compare Naive Bayes with a closed-form calculation and scikit-learn. They also check empty inputs and command-line inference. The JavaScript suite checks 312 shared fixtures. Tokens and features must match while probabilities agree within $10^{-9}$. Fitted log parameters are compared within the precision allowed by the six-decimal export. Run-specific metadata need not be identical.
+
+The eleven browser tests exercise role guards and the four workflows. They cover text, PDF, Word and image uploads alongside feedback, training and administration. Browser errors and requests to an outside host fail these tests. Dependency checksums and JavaScript style checks provide additional verification. Coverage remains limited to the tested inputs and interactions.
+
+The evaluation has several limits. The test data are short student-feedback sentences rather than long formal documents. Topic-to-department mapping is a project choice instead of a verified university routing policy. Student Affairs has low recall and contains a mixture of topics. Unseen features contribute no evidence and the model has no explicit rejection class for an unfamiliar subject.
+
+Model updates need a further safeguard. Feedback from test-derived demonstration records must not be added to training and then assessed against the same test set as if it were untouched. Practical evaluation should use independently labeled documents and preserve their separation from fitting. The current results also contain no user study of review speed or decision quality. Such evidence would be needed before claiming that the interface improves staff productivity.
+
+Extraction errors can change the available features even when a file uploads successfully. Editable text gives the reviewer a chance to repair recognition mistakes and reading-order problems. Long documents can also combine topics and accumulate repeated evidence that remains highly confident after calibration.
+
+Local records and role checks remain under the browser owner's control. Queues and custom models are isolated by profile and origin. Clearing site data removes them. Shared institutional use would require durable persistence and authoritative access control alongside an immutable action history.

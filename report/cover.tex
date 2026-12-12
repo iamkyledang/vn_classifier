@@ -1,0 +1,33 @@
+% !TeX root = main.tex
+% Adapted from vigor_gs_quan_dang/report/cover.tex; unrelated committee,
+% semester and supervisor fields are deliberately omitted (not in the mockup).
+\thispagestyle{empty}
+\begingroup\SingleSpacing
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=2.2pt] ([xshift=14mm,yshift=-14mm]current page.north west)
+    rectangle ([xshift=-14mm,yshift=14mm]current page.south east);
+  \draw[line width=.6pt] ([xshift=15.5mm,yshift=-15.5mm]current page.north west)
+    rectangle ([xshift=-15.5mm,yshift=15.5mm]current page.south east);
+  \coordinate (ct) at (current page.north);
+  \node[anchor=north,align=center,font=\bfseries\fontsize{13}{17}\selectfont]
+    at ([yshift=-25mm]ct) {VIETNAM NATIONAL UNIVERSITY HO CHI MINH CITY\\[2mm]
+    HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY\\[2mm]
+    FACULTY OF COMPUTER SCIENCE AND ENGINEERING};
+  \node[anchor=north] at ([yshift=-56mm]ct) {\includegraphics[width=40mm]{figures/hcmut.png}};
+  \node[align=center,font=\bfseries\fontsize{17}{22}\selectfont]
+    at ([yshift=-119mm]ct) {INTELLIGENT SYSTEM\\PROJECT REPORT};
+  \draw[line width=.6pt] ([xshift=-75mm,yshift=-136mm]ct) -- ([xshift=75mm,yshift=-136mm]ct);
+  \node[align=center,text width=150mm,text=black,font=\bfseries\fontsize{21}{27}\selectfont]
+    at ([yshift=-155mm]ct) {\ReportTitle};
+  \draw[line width=.6pt] ([xshift=-75mm,yshift=-175mm]ct) -- ([xshift=75mm,yshift=-175mm]ct);
+  \node[anchor=north,align=left,font=\fontsize{13}{18}\selectfont]
+    at ([yshift=-188mm]ct) {\begin{tabular}{@{}ll@{}}
+      Course ID&\ReportCourseID\\[4mm]
+      Instructor&\ReportInstructor\\[8mm]
+      Students&\ReportStudent{} -- \ReportStudentID\\[3mm]
+       &\ReportStudentTwo{} -- \ReportStudentIDTwo
+    \end{tabular}};
+  \node[font=\fontsize{13}{17}\selectfont] at ([yshift=-268mm]ct)
+    {Ho Chi Minh City, \ReportYear};
+\end{tikzpicture}
+\endgroup\null\clearpage

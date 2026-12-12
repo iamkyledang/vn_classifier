@@ -1,0 +1,61 @@
+% !TeX root = ../main.tex
+\chapter{AI Pipeline for Training and Deployment}\label{ch:pipeline}
+\begin{samepage}
+\section{Offline preparation and model selection}
+The AI pipeline takes the raw dataset to a model that runs in every user's browser. It then closes the loop through reviewer feedback. Figure~\ref{fig:pipeline} shows its eight steps in three places. Steps 1 to 3 run on a laptop in Python. Steps 4 and 5 run on GitHub. Steps 6 to 8 run in the browser of each user.
+\end{samepage}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.9\linewidth]{figures/pipeline.png}
+\caption{Training and deployment pipeline.}\label{fig:pipeline}
+\end{figure}
+
+One Jupyter notebook performs steps 1 to 3. It first writes the \file{vn_classifier} Python package that the rest of the notebook uses. It then loads the three splits, analyses the data and learns the compound words.
+
+Model selection searches over six settings at once. The segmentation threshold $\tau$ takes four values, from no segmentation to 0.3. Stop-word removal is switched on or off. The features are single tokens only or tokens and pairs. The smoothing $\alpha$ takes five values from 0.05 to 1.0. The prior is learned or uniform. The minimum document frequency is 1 or 2. Together these give 320 configurations. Each one is trained on the training split and scored on the validation split by macro-F1. Accuracy breaks ties. Figure~\ref{fig:selection} shows how the best score depends on $\alpha$ and $\tau$.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.9\linewidth]{figures/model_selection.png}
+\caption{Best validation macro-F1 for each smoothing value and segmentation threshold.}\label{fig:selection}
+\end{figure}
+
+The best configuration uses $\tau=0.6$ and keeps the stop words. Its features include tokens and adjacent pairs with a minimum document frequency of 1. The selected prior is uniform and the smoothing value is $\alpha=0.2$. It reaches a validation macro-F1 of 0.712. The notebook then fits the temperature on the validation split. Finally it learns the compound words again on the training and validation splits together and fits the final model on all 13,009 sentences.
+
+The last step evaluates the selected model on the test split. It also runs five-fold cross-validation and trains five baseline models. Error examples help connect the aggregate metrics to actual sentences. The notebook then exports the model and its metrics together with a browser copy of the dataset. Further outputs include twelve sample documents and the cross-language fixtures. The figures in this report use the same recorded experiment. The stored final fit takes 0.49 seconds and requires no GPU.
+
+Reproducibility depends on more than reusing the same settings. The corpus splits and the learned vocabulary must also match. Shared artifacts allow the browser to use the phrase table and feature ordering produced by the notebook. Timestamps and measured runtimes are run-specific metadata. They should not be confused with the deterministic counting procedure used to estimate the model parameters.
+
+\begin{samepage}
+\section{Export and cross-language consistency}
+The notebook trains in Python while the website predicts in JavaScript. Two implementations could disagree about Unicode handling or feature ordering even when they use the same formula. The project addresses this through a common model format and shared fixtures. The notebook writes the Python package used for training and command-line inference. The JavaScript core implements the corresponding operations. Its 312 fixtures check expected tokens and features as well as probabilities within $10^{-9}$.
+\end{samepage}
+
+The training parity check also compares the fitted vocabulary and the rounded log probabilities. This tests the parameters used for inference rather than requiring all metadata in two exported files to be identical. Matching the test confusion matrix gives an additional check that the browser applies the deployed model consistently across the full evaluation split.
+
+Export preserves the transformation as well as the classifier. The model artifact includes normalization settings and learned phrase tables alongside its vocabulary. Its configuration identifies smoothing and priors together with the feature settings and temperature. The accompanying metrics describe the recorded evaluation. Keeping these artifacts together lets the website display the settings associated with the deployed parameters rather than infer them from interface defaults.
+
+The log probabilities are exported to six decimal places. Parameter checks account for this rounding instead of demanding byte-for-byte equality with unrestricted floating-point calculations. The probability fixtures use the shared exported artifact in both languages. They therefore check whether each implementation interprets the deployed representation consistently. A fitting comparison addresses a different question by checking whether the training procedures produce matching feature ordering and parameters within the expected precision.
+
+\begin{samepage}
+\section{Continuous integration and shared deployment}
+Steps 4 and 5 run on GitHub Actions. Pushes to the main branch and pull requests start the test workflow. It runs the Python tests, the parity tests, the code style checks and eleven browser tests. The browser tests exercise every role and train a new version. Upload coverage includes PDF and Word documents as well as text and image files. They fail on any error in the browser console and on any request to another server. The workflow also verifies the checksum of every bundled library.
+\end{samepage}
+
+A second workflow publishes the \file{web/} folder to GitHub Pages. It runs in two jobs. The first job checks the libraries and packages the site. The second job deploys the package. The website is live at \LiveLink. Because all paths in the site are relative, it works under this sub-path without any configuration.
+
+The repository provides a short command sequence for reproduction\citep{repo}. Run \file{make setup} to prepare the Python environment and Node.js tools. Then use \file{make data} to verify the dataset and download any missing files. The command \file{make train} executes the notebook and rebuilds the exported artifacts. Run \file{make test} to check the implementations and browser workflows. Finally \file{make serve} opens a local HTTP service at \url{http://127.0.0.1:5500}. The reproduction guide explains the prerequisites and expected outputs in more detail.
+
+Local reproduction and shared publication serve different purposes. Running a local HTTP server checks the files and browser behavior in the current checkout. Publishing replaces the static assets supplied to visitors. It does not merge their existing local queues or distribute a browser-trained model automatically. A candidate intended for shared use must first become an exported repository artifact.
+
+\begin{samepage}
+\section{Browser retraining and feedback evaluation}
+Steps 6 to 8 form the feedback loop. A Department Head reviews a suggestion and submits the final routing. That decision becomes a labelled example. A Data Scientist then opens the model workspace and starts a new training run. The run can change $\alpha$ and the class prior. The feature type and minimum frequency can change together with the stop-word setting. Optional controls include reviewer feedback and temperature fitting.
+\end{samepage}
+
+Training runs in a Web Worker, a background thread of the browser. It reuses the compound words of the base model and fits the counts on the training and validation splits plus the selected feedback. It then evaluates the new version on the test split. The worker reports progress while fitting and evaluation proceed. Runtime depends on the device and chosen settings. The workspace shows the new metrics next to those of the active version. The Data Scientist can then activate the new version, and new uploads use it at once.
+
+A version trained in the browser lives only in that browser. To publish it to every user the Data Scientist reproduces its settings in the notebook and pushes the new model file. The normal pipeline then tests and deploys it. Local activation and shared publication are separate operations. Activating a version changes subsequent inference in the current browser without changing the files served to other users.
+
+Feedback must also be kept separate from evaluation data. The initial queue contains corpus test examples and several seeded review decisions. Including those records in retraining would reuse test information. A later score on that same test split would no longer be a clean held-out estimate. A reliable update process should identify feedback provenance and exclude evaluation examples before fitting a candidate model.
+
+Browser training retains the base phrase tables while the offline final fit relearns compounds on the combined splits. Version comparisons must account for that difference. They also need independently labeled evaluation data to establish whether improvements extend beyond the feedback records used for fitting.

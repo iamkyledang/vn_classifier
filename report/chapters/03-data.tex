@@ -1,0 +1,73 @@
+% !TeX root = ../main.tex
+\chapter{Dataset and Preprocessing}\label{ch:data}
+\begin{samepage}
+\section{The UIT-VSFC corpus}
+The model learns from the Vietnamese Students' Feedback Corpus (UIT-VSFC)\citep{uitvsfc}. It was built by the University of Information Technology, VNU-HCM. The corpus contains 16,175 sentences that students wrote in course surveys. Each sentence carries two labels, a sentiment and a topic. This project uses only the topic. The sentences are already lower-cased, and the names of lecturers are replaced by anonymous codes.
+\end{samepage}
+
+The corpus is public on Hugging Face. A copy is stored in the project repository, so training works without internet. The repository also keeps readable CSV versions and the SHA-256 checksum of every file.
+
+\begin{samepage}
+\section{Mapping topics to departments}
+UIT-VSFC labels the topic of each sentence, not the office that should handle it. The project therefore maps each topic to the university office that is most likely responsible. Table~\ref{tab:splits} shows the mapping and the size of each split.
+\end{samepage}
+
+\begin{table}[!htbp]\centering\small
+\caption{Topic-to-department mapping and the official split sizes.}\label{tab:splits}
+\begin{tabularx}{\linewidth}{@{}P{2.8cm}Lrrr@{}}\toprule
+Corpus topic & Department & Train & Validation & Test\\\midrule
+lecturer & Personnel and Faculty Affairs (TCCB) & 8,166 & 1,151 & 2,290\\
+training\_program & Academic Affairs (ĐT) & 2,201 & 267 & 572\\
+facility & Facilities and Asset Management (QT) & 497 & 70 & 145\\
+others & Student Affairs (CTSV) & 562 & 95 & 159\\\midrule
+Total & & 11,426 & 1,583 & 3,166\\\bottomrule
+\end{tabularx}
+\end{table}
+
+This mapping is a design choice of the project. The first three topics have an intuitive connection to the named departments. The \file{others} topic is a mixed group of remaining comments. The project uses Student Affairs as its routing label without claiming that the corpus verifies the responsibilities of that office. This simplification helps explain the weak results for that class in Chapter~\ref{ch:evaluation}.
+
+The distinction also affects the meaning of an error. A wrong prediction in this experiment means that the predicted topic differs from the corpus annotation. It does not necessarily mean that a real university office would reject the document. Evaluating practical routing would require documents labeled with actual recipient decisions and a clear policy for requests that involve several units.
+
+\begin{samepage}
+\section{Splits and class balance}
+The project uses the official splits without change. The training split fits the candidate models and the validation split chooses between them. The test split is reserved for reporting the selected model's performance. After the settings are chosen the final model is fitted on the training and validation splits together. This gives 13,009 training sentences. A check in the notebook confirms that no test sentence also appears in the training split.
+\end{samepage}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{figures/dataset_overview.png}
+\caption{Class distribution per split and sentence length in UIT-VSFC.}\label{fig:dataset}
+\end{figure}
+
+The classes are strongly imbalanced, as Figure~\ref{fig:dataset} shows. Comments about lecturers make up 71.5\% of the training split. Comments about facilities make up only 4.3\%. A model that always answered TCCB would already reach 72\% accuracy. For this reason the project selects models by macro-F1, which gives every department the same weight. Most sentences are short, with a median length of 11 tokens.
+
+\begin{samepage}
+\section{Preprocessing pipeline}
+Vietnamese writes a space between syllables, not between words. The word \emph{thiết bị} (equipment) is therefore written as two separate syllables. A model that treats each syllable as a word loses part of the meaning. VN-Classifier solves this with a small statistical word segmenter. It can run in exactly the same way in Python and in JavaScript. Table~\ref{tab:preprocess} lists the steps that turn a text into features.
+\end{samepage}
+
+\begin{table}[!htbp]\centering\small
+\caption{Preprocessing steps with an example for each.}\label{tab:preprocess}
+\begin{tabularx}{\linewidth}{@{}P{2.8cm}LP{4.6cm}@{}}\toprule
+Step & What happens & Example\\\midrule
+Text extraction & The website reads the text of the uploaded file. & PDF, Word, image or plain text\\
+Normalisation & The text is converted to Unicode NFC and to lower case. & \emph{Máy Chiếu} becomes \emph{máy chiếu}\\
+Tokenisation & Runs of letters become tokens. Punctuation and digits end a phrase. & \emph{phòng 302 bị hỏng!} gives \emph{phòng} and \emph{bị hỏng}\\
+Word segmentation & Learned compound words are joined in two passes. & \emph{phòng thí nghiệm} becomes \file{phòng_thí_nghiệm}\\
+Stop words & A list of 94 function words can be removed. The final model keeps them. & \emph{và}, \emph{của}, \emph{các}\\
+Feature extraction & Each token and each pair of neighbouring tokens is counted. & \file{máy_chiếu}, \emph{phòng máy}\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Word segmentation with NPMI}
+The segmenter learns which pairs of adjacent tokens belong together. It scores each pair $a,b$ with the normalised pointwise mutual information\citep{bouma}
+\begin{equation}
+ \operatorname{NPMI}(a,b)=\frac{\log\dfrac{p(ab)}{p(a)\,p(b)}}{-\log p(ab)}.
+\end{equation}
+The score is 1 when two tokens always appear together and 0 when they are independent. A pair becomes a compound word when it occurs at least five times and its score exceeds a threshold $\tau$. The validation split selected $\tau=0.6$. The segmenter runs two passes, so a compound from the first pass can join a third token in the second pass. The final model contains 618 learned compounds. They are statistical associations from the corpus, not a full Vietnamese dictionary.
+
+\subsection*{Stop words and features}
+Stop-word removal is a setting of the model, not a fixed step. On the validation split, removing stop words lowered the macro-F1 from 0.712 to 0.700. The list contains useful words such as the negation \emph{không}, and short sentences cannot afford to lose them. The final model therefore keeps them.
+
+Each document becomes a bag of features. A feature is either a single token or a pair of neighbouring tokens. The pairs preserve a small amount of local word order without modeling the full sentence structure. Compound words are written with an underscore while pairs are written with a space. The final vocabulary has 36,335 features. Features that never appeared in training are ignored and the website reports their count.
+
+This unseen-feature count is useful when reviewing an unfamiliar document. A high count can indicate new terminology or noisy extracted text. It is not a separate confidence estimate and it does not identify every out-of-domain input. The reviewer should interpret it alongside the original text and the features that actually contributed to the prediction.

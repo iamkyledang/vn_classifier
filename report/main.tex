@@ -1,0 +1,96 @@
+% !LW recipe = LuaLaTeX (IS report + SyncTeX)
+% Build: latexmk -lualatex -synctex=1 -interaction=nonstopmode -halt-on-error main.tex
+\documentclass[english,final]{hcmut-thesis}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Noto Sans Mono}[Scale=0.78]
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,longtable}
+\usepackage{float,xcolor,microtype,enumitem,etoolbox,needspace,placeins}
+\usepackage{xurl}
+\input{report-info}
+\hypersetup{pdftitle={VN-Classifier: Naive Bayes in Vietnamese Document Classification System},
+ pdfauthor={Dang Mau Anh Quan, Nguyen Minh Huan},hidelinks,
+ linkcolor=black,citecolor=black,urlcolor=black}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{2pt}
+\setlist{topsep=3pt,itemsep=2pt,parsep=0pt,leftmargin=*}
+% Keep headings away from the foot of a page. The first paragraph of each
+% numbered section is additionally kept with its heading in the chapter files.
+\pretocmd{\section}{\par\Needspace{10\baselineskip}}{}{}
+\pretocmd{\subsection}{\par\Needspace{8\baselineskip}}{}{}
+\clubpenalty=10000
+\widowpenalty=10000
+\setSpacing{1.05}
+\renewcommand{\arraystretch}{1.12}
+\AtBeginEnvironment{table}{\setSpacing{1}}
+\AtBeginEnvironment{longtable}{\setSpacing{1}}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\setbeforesecskip{1.6ex plus .4ex minus .2ex}
+\setaftersecskip{.7ex plus .2ex}
+\setbeforesubsecskip{1.3ex plus .3ex minus .2ex}
+\setaftersubsecskip{.5ex plus .2ex}
+\setsecnumdepth{section}
+\settocdepth{section}
+\chapterstyle{hangnum}
+\setlength{\beforechapskip}{2pt}
+\setlength{\afterchapskip}{12pt}
+\renewcommand{\chaptitlefont}{\normalfont\huge\bfseries\color{black}}
+\renewcommand{\chapnumfont}{\normalfont\huge\bfseries\color{black}}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{#1}}
+\renewcommand{\tocmark}{\markboth{\contentsname}{\contentsname}}
+\renewcommand{\lofmark}{\markboth{\listfigurename}{\listfigurename}}
+\renewcommand{\lotmark}{\markboth{\listtablename}{\listtablename}}
+\renewcommand{\bibmark}{\markboth{\bibname}{\bibname}}
+\fancyhead[L]{\small VN-Classifier}
+\fancyhead[R]{\small\nouppercase\leftmark}
+\fancyfoot[C]{\small\thepage}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+% \screen[width]{file}{caption}{max height as a fraction of the text height}
+\newcommand{\screen}[4][0.98]{\begin{figure}[!htbp]\centering
+ \IfFileExists{screenshots/#2-detail.png}{%
+ \includegraphics[width=#1\linewidth,height=#4\textheight,keepaspectratio]{screenshots/#2-detail.png}}{%
+ \includegraphics[width=#1\linewidth,height=#4\textheight,keepaspectratio]{screenshots/#2.png}}%
+ \caption{#3}\label{fig:#2}\end{figure}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\captionsetup{font=small,labelfont=normalfont,labelsep=period,skip=6pt}
+\counterwithin{equation}{chapter}
+\counterwithin{figure}{chapter}
+\counterwithin{table}{chapter}
+\begin{document}
+\hypersetup{pageanchor=false}
+\input{cover}
+\frontmatter
+\hypersetup{pageanchor=true}
+\input{chapters/00-info}
+\input{chapters/00-abstract}
+{\setSpacing{1}\tableofcontents\clearpage}
+{\setSpacing{1}\listoffigures\clearpage}
+{\setSpacing{1}\listoftables\clearpage}
+\mainmatter
+\input{chapters/01-introduction}
+\input{chapters/02-stakeholders}
+\input{chapters/03-data}
+\input{chapters/04-method}
+\input{chapters/05-design}
+\input{chapters/06-pipeline}
+\input{chapters/07-interface}
+\input{chapters/08-evaluation}
+\input{chapters/09-conclusion}
+\input{chapters/10-references}
+\end{document}

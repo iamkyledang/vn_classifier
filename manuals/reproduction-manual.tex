@@ -1,0 +1,180 @@
+% Reproduction manual for VN-Classifier (1-2 pages).
+% Build from this folder:  latexmk -lualatex -interaction=nonstopmode -halt-on-error reproduction-manual.tex
+% Condensed from docs/REPRODUCE.md; keep the two in step when commands or numbers change.
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.8cm,top=1.6cm,bottom=1.8cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Noto Sans Mono}[Scale=0.8]
+\usepackage{graphicx,booktabs,tabularx,array,xcolor,enumitem,listings,needspace,microtype}
+\usepackage{titlesec}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={VN-Classifier: Reproduction Manual},pdfauthor={Dang Mau Anh Quan, Nguyen Minh Huan}}
+
+\definecolor{hcmut}{HTML}{1F5FAE}
+\titleformat{\section}{\sffamily\bfseries\large\color{hcmut}}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{9pt plus 2pt}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlist{topsep=2pt,itemsep=1pt,parsep=0pt,leftmargin=*}
+\renewcommand{\arraystretch}{1.12}
+\pagestyle{plain}
+
+% Command blocks: one for macOS/Linux (make), one for Windows PowerShell.
+% (fancyvrb's Verbatim fails with this MiKTeX's LaTeX 2025-11 kernel, so listings is used instead.)
+\lstnewenvironment{shellcmd}{\lstset{basicstyle=\ttfamily\small,frame=leftline,framerule=2pt,rulecolor=\color{hcmut},
+  xleftmargin=8pt,framesep=6pt,columns=fullflexible,keepspaces=true,upquote=true,aboveskip=2pt,belowskip=5pt,escapechar=@}}{}
+\newcommand{\os}[1]{\textsf{\footnotesize\bfseries\color{hcmut}#1}\par\vspace{-2pt}}
+\newcommand{\file}[1]{\texttt{#1}}
+
+\begin{document}
+
+\begin{minipage}[c]{1.7cm}\includegraphics[width=1.55cm]{hcmut.png}\end{minipage}%
+\begin{minipage}[c]{\dimexpr\linewidth-1.7cm}
+{\sffamily\bfseries\LARGE VN-Classifier: Reproduction Manual}\\[3pt]
+{\small Naive Bayes in Vietnamese Document Classification System \textbullet{} CO5119 Intelligent Systems \textbullet{} HCMUT, VNU-HCM \textbullet{} 2026}\\
+{\small Dang Mau Anh Quan, Nguyen Minh Huan \textbullet{} Instructor: Assoc.\ Prof.\ Quan Thanh Tho}
+\end{minipage}
+
+\vspace{6pt}\hrule\vspace{4pt}
+
+This manual rebuilds our work from the raw dataset: the trained model, the Python package, the website data, the
+figures and the tests. It then runs and deploys the website. Training needs only a CPU and takes about 50 seconds.
+Every step is deterministic, so a correct run reproduces the numbers in Section~\ref{sec:check} exactly.
+
+{\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+Source code & \url{https://github.com/iamkyledang/vn_classifier}\\
+Shared drive & \url{https://drive.google.com/drive/folders/1jFFbICTHhCPXlszZXKS-hPiuaITx_Ws4?usp=sharing}\\
+Live website & \url{https://iamkyledang.github.io/vn_classifier/}\\
+\end{tabularx}}
+
+\section{Requirements}
+{\small
+\begin{tabularx}{\linewidth}{@{}llX@{}}\toprule
+Tool & Version & Used for\\\midrule
+Python & 3.11 or newer (tested 3.13) & Training notebook, the \file{vn\_classifier} package and its tests\\
+Node.js & 20 or newer (tested 22) & JavaScript tests, lint and browser (end-to-end) tests\\
+Internet & Installation only & The dataset and every browser library are already in the repository\\\bottomrule
+\end{tabularx}}
+
+Only want to run the website? Python alone is enough: go straight to Section~\ref{sec:run}.
+Commands are given for macOS/Linux (with \file{make}) and for Windows PowerShell. Run all of them from the
+repository root.
+
+\section{Get the code and install}
+Clone the repository, or download and unzip the code folder from the shared drive, then install the dependencies.
+This creates \file{.venv}, installs \file{requirements.txt}, registers the \textbf{Python (vn-classifier)} Jupyter
+kernel, installs the Node packages and downloads the Playwright browser.
+
+\os{macOS / Linux}
+\begin{shellcmd}
+git clone https://github.com/iamkyledang/vn_classifier.git && cd vn_classifier
+make setup
+\end{shellcmd}
+\os{Windows PowerShell}
+\begin{shellcmd}
+git clone https://github.com/iamkyledang/vn_classifier.git; cd vn_classifier
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m ipykernel install --user --name vn-classifier --display-name "Python (vn-classifier)"
+npm ci; npx playwright install chromium
+\end{shellcmd}
+
+\section{Check the dataset}
+UIT-VSFC (16,175 student-feedback sentences) is included in \file{data/}: \file{raw/*.parquet} for training and
+\file{csv/*.csv} for browsing. This step verifies the checksums and downloads any missing file.
+
+\os{macOS / Linux \textnormal{\color{black}\quad\file{make data}} \qquad Windows \textnormal{\color{black}\quad\file{.venv\textbackslash Scripts\textbackslash python scripts/download\_dataset.py}}}
+
+\section{Train the model}
+This runs \file{notebooks/train\_naive\_bayes.ipynb} from top to bottom. You can also open it in Jupyter or VS Code,
+select the \textbf{Python (vn-classifier)} kernel and choose \emph{Run All}.
+
+\os{macOS / Linux}
+\begin{shellcmd}
+make train
+\end{shellcmd}
+\os{Windows PowerShell}
+\begin{shellcmd}
+.venv\Scripts\python -m jupyter nbconvert --to notebook --execute --inplace notebooks/train_naive_bayes.ipynb
+\end{shellcmd}
+
+The notebook writes the \file{vn\_classifier/} package and segments compound words. It scores 320 configurations on
+the validation split and calibrates the temperature. It then retrains on train and validation together and
+evaluates on the test split, with cross-validation, baselines and error analysis. Finally it exports
+\file{web/assets/model/model.json}, \file{metrics.json}, the website data, the parity fixtures and the charts in
+\file{docs/figures/}.
+
+\Needspace{15\baselineskip}
+\section{Check the results}\label{sec:check}
+A correct run gives exactly these values, which are also recorded in \file{web/assets/model/metrics.json}.
+
+{\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+Quantity & Expected value\\\midrule
+Selected settings & $\alpha=0.2$, uniform prior, words + word pairs, stop words kept, compound threshold $\tau=0.6$\\
+Validation macro-F1 & 0.7119\\
+Temperature & 3.9465\\
+Vocabulary & 36,335 features, 618 compound words\\
+Test accuracy & 0.8316 (2,633 of 3,166 sentences)\\
+Test macro-F1 & 0.7149\\
+Calibration error (ECE) & 0.1164 before calibration, 0.0433 after\\
+5-fold cross-validation macro-F1 & 0.7105 $\pm$ 0.0075\\\bottomrule
+\end{tabularx}}
+
+\section{Run the tests}
+The suites cover the Python package (11 tests), JavaScript with Python/JavaScript parity (6) and the browser
+end to end (11). The parity tests show the website uses the same model as the notebook. They check identical
+tokens on 312 sentences and probabilities equal to within $10^{-9}$. They also confirm that browser re-training
+reproduces \file{model.json}.
+
+\os{macOS / Linux}
+\begin{shellcmd}
+make test
+make lint
+\end{shellcmd}
+\os{Windows PowerShell}
+\begin{shellcmd}
+.venv\Scripts\python -m pytest -q tests/python; npm test; npm run test:e2e
+npm run lint; npm run format:check
+\end{shellcmd}
+
+\section{Run the website}\label{sec:run}
+Serve the \file{web/} folder and open \url{http://127.0.0.1:5500}. Opening the HTML files directly does not work,
+because the browser blocks loading the model from disk. Sign in with a demo account from the report's Project
+Information section, for example \file{head.facilities@hcmut.edu.vn} / \file{Head@2026}.
+
+\os{macOS / Linux}
+\begin{shellcmd}
+make serve
+.venv/bin/python -m vn_classifier @\texttt{"Wi-Fi trong thư viện rất yếu"}@
+\end{shellcmd}
+\os{Windows PowerShell}
+\begin{shellcmd}
+python -m http.server 5500 --directory web
+.venv\Scripts\python -m vn_classifier @\texttt{"Wi-Fi trong thư viện rất yếu"}@
+\end{shellcmd}
+The second command is the command-line tool. It classifies a sentence with the same model.
+
+\section{Deploy to GitHub Pages (optional)}
+Push the repository to GitHub on the \file{main} branch. Under \textbf{Settings} $\rightarrow$ \textbf{Pages}, set
+\textbf{Source} to \textbf{GitHub Actions} once. Every later push that changes \file{web/} runs the \emph{Deploy to
+GitHub Pages} workflow and publishes the site. If a run fails with \emph{No artifacts named ``github-pages''},
+choose \textbf{Re-run failed jobs}.
+
+\section{Troubleshooting}
+{\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.2cm}X@{}}\toprule
+Problem & Fix\\\midrule
+``Could not load data'' & Open the site through a server (Section~\ref{sec:run}), not by double-clicking a file.\\
+\file{Address already in use} & Another server holds port 5500. Open \url{http://127.0.0.1:5500} or use another port.\\
+PDF, DOCX or image upload fails & Run \file{npm run vendor:check}. If it reports a file, run \file{npm run vendor}.\\
+Sign-in returns to the login page & The browser blocks site storage, for example in a private window. Allow it.\\
+Need a clean demo & Administrator $\rightarrow$ \textbf{System} $\rightarrow$ \textbf{Reset demo data}, or clear the site's storage.\\
+Jupyter cannot find the kernel & Repeat the \file{ipykernel install} command from Section~2.\\\bottomrule
+\end{tabularx}}
+
+\end{document}

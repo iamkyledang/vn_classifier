@@ -1,0 +1,52 @@
+% !TeX root = ../main.tex
+\chapter{Introduction}\label{ch:intro}
+\begin{samepage}
+\section{Motivation}
+Universities receive a steady stream of written feedback and requests. Students comment on lecturers, courses, classrooms and services. Someone has to read each text and forward it to the office that can act on it. This work is slow and repetitive. A wrong decision also delays the answer that the student is waiting for.
+\end{samepage}
+
+Many of these texts are short and use a recurring vocabulary. A complaint about a broken projector talks about rooms and equipment. A comment on a course talks about credits and syllabi. These patterns provide a basis for a statistical model to suggest a likely office. The suggestion gives the reviewer a starting point while leaving the final decision with a person.
+
+The task becomes harder when one text concerns several offices. A request to replace laboratory equipment may also involve purchasing and funding. The system must therefore distinguish its predicted topic from the final routing decision. Showing the words behind a suggestion helps a reviewer judge whether the model captured the main issue. Related units can then be added without treating them as extra model classes.
+
+An explanation also gives the reviewer a way to question a confident result. Words about teaching may describe either the lecturer or the course programme. A visible feature list exposes the wording behind that choice. It does not prove that the suggested office is correct. The original request and the reviewer's knowledge remain necessary parts of the decision.
+
+\begin{samepage}
+\section{Objectives}
+This project builds VN-Classifier, an intelligent system that supports the routing task. It has four objectives.
+\end{samepage}
+\begin{enumerate}
+\item Classify Vietnamese text into four university departments with Multinomial Naive Bayes.
+\item Explain every suggestion through the words that support it.
+\item Keep a person in control. A Department Head confirms or corrects each suggestion, and the corrections become new training examples.
+\item Give each role its own interface, from document review to model management and executive reporting.
+\end{enumerate}
+
+These objectives connect the classification experiment to a complete review workflow. Predictive performance is assessed on the supplied corpus while software checks examine whether the website applies the exported model consistently. The interface makes those predictions available for inspection and correction. This separates the quality of the learned suggestions from the correctness of their implementation and from any future claim about staff productivity.
+
+\begin{samepage}
+\section{Scope}
+VN-Classifier is an academic prototype. It runs as a static website and keeps all records in the user's browser. It accepts pasted text and plain text files. Supported document formats also include PDFs with a text layer and Word documents. Scanned images use the recognition path. The model always chooses one of four departments. A reviewer can add other offices, such as the Finance Office, as related units. The model itself does not predict them.
+\end{samepage}
+
+The training data are short student-feedback sentences. The reported accuracy therefore describes topic prediction for such sentences. Long formal documents are accepted but their routing quality has not been measured on a labelled set. File-format support establishes that the system can extract and process text. It does not establish that every kind of document matches the distribution used for evaluation.
+
+The department labels come from a project-defined mapping of the corpus topics. They cover academic matters and personnel issues alongside facilities and student affairs. The mapping supports the demonstration but does not establish the responsibilities of real university offices. Browser storage further limits the operational scope. Accounts and document queues remain local to each browser profile rather than forming a shared university service.
+
+\begin{samepage}
+\section{Contributions}
+The project delivers the following results.
+\end{samepage}
+\begin{itemize}
+\item A training notebook that rebuilds the model and its evaluation materials from the raw corpus. The recorded final fit takes about half a second on a CPU.
+\item A JavaScript version of the classifier that gives the same tokens and probabilities as the Python version. Automated tests check this on 312 sentences.
+\item A website with four role-based interfaces. It is published at \LiveLink.
+\item A feedback loop in which reviewer decisions become labelled data. A Data Scientist can train and activate a new model version in the browser.
+\end{itemize}
+
+The shared model connects the notebook to browser predictions. Its recorded metrics and cross-language fixtures make the experimental results and implementation checks available for inspection.
+
+\begin{samepage}
+\section{Report organisation}
+Chapter~\ref{ch:requirements} presents the stakeholders, their benefits and the requirements. Chapter~\ref{ch:data} describes the dataset and its preprocessing. Chapter~\ref{ch:method} explains the theory of Naive Bayes classification. Chapter~\ref{ch:design} presents the system design, and Chapter~\ref{ch:pipeline} the AI pipeline for training and deployment. Chapter~\ref{ch:interface} walks through the user interface. Chapter~\ref{ch:evaluation} reports the evaluation, and Chapter~\ref{ch:conclusion} concludes the report.
+\end{samepage}

@@ -1,0 +1,23 @@
+% !TeX root = ../main.tex
+\chapter{Conclusion}\label{ch:conclusion}
+\begin{samepage}
+\section{Summary}
+This project built VN-Classifier, an intelligent system that suggests which university department should handle a Vietnamese document. The system combines a Multinomial Naive Bayes classifier with a role-based website. Department Heads review and correct the suggestions. Data Scientists evaluate and re-train the model. The Board follows the results, and Administrators manage the system.\par
+\end{samepage}
+
+During submission the browser extracts uploaded content from supported files and lets the reviewer correct its text before classification. The Results page brings together the department ranking and the words supporting the leading suggestion. Final routing feedback records the reviewer's decision. This connects model output to a human review step. High confidence remains a suggestion that must be assessed against the complete document.
+
+The model reaches an accuracy of 83.2\% and a macro-F1 of 0.715 on the 3,166-sentence test split. Its calibrated confidence has an expected calibration error of 0.043 on that split. A linear SVM is about three macro-F1 points stronger. Naive Bayes provides a simple browser-compatible model whose score contributions can be shown directly. These properties suit the project's educational focus on inspectable recommendations. They do not establish that the same trade-off would be preferable in every deployment.
+
+The project also demonstrates a division between offline model development and browser execution. The notebook exports a shared representation and automated checks test agreement between the Python and JavaScript implementations. Static deployment makes the demonstration easy to distribute. The feedback mechanism offers a path for learning from reviewer decisions but improvement still needs to be measured on independent evaluation data.
+
+\begin{samepage}
+\section{Future work}
+Future development should first address the gap between a browser demonstration and a shared university service. Server-side authentication would provide an authoritative account and permission system. Shared storage would let departments work from the same document queue while preserving review decisions across devices. Connecting these services to the university's single sign-on would require a clear policy for access and document retention.\par
+\end{samepage}
+
+Model improvement should begin with independently labeled administrative documents. Their recipient labels should reflect actual office responsibilities and include requests involving several units. The mixed Student Affairs category needs clearer boundaries before additional examples can provide consistent supervision. A separate evaluation split should remain untouched by retraining. Feedback records would need provenance checks to exclude the test-derived demonstration examples already present in the prototype.
+
+Further experiments could compare the current classifier with the linear SVM and a Vietnamese language model under the same evaluation protocol. The comparison should measure department-level recall alongside overall quality and runtime. Confidence calibration should also be reassessed on longer documents and imperfect extracted text. An unfamiliar-topic rejection mechanism could help direct cases with little useful vocabulary to manual review.
+
+Finally a user study should examine whether the interface helps staff make correct decisions more efficiently. Review time and routing quality would be more informative than agreement with model suggestions alone. Model updates would also need a controlled publication process with recorded evaluations and a way to restore an earlier version. These steps would support measured progress toward practical deployment across the university's participating academic and administrative offices.

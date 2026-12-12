@@ -1,0 +1,84 @@
+% !TeX root = ../main.tex
+\chapter{Naive Bayes Classification}\label{ch:method}
+\begin{samepage}
+\section{Text representation and Bayesian decision}
+VN-Classifier chooses among four departments under the topic mapping in Chapter~\ref{ch:data}. It returns a suggestion with probabilities and supporting features. Bayes' rule connects the probability of class $c$ given document $d$ to quantities estimated from training data.
+\end{samepage}
+\begin{equation}
+ P(c\mid d)=\frac{P(c)\,P(d\mid c)}{P(d)}
+\end{equation}
+The denominator $P(d)$ is the same for every class, so the classifier only compares $P(c)\,P(d\mid c)$. The prior $P(c)$ says how common a class is. The likelihood $P(d\mid c)$ says how typical the document is for that class.
+
+A document contains thousands of possible words, and their joint distribution cannot be estimated directly. Naive Bayes therefore assumes that the features of a document are independent of each other once the class is known. This assumption is rarely true in language. It remains useful because it replaces a difficult joint estimate with many simpler ones. A class prediction may be correct even when its probability is poorly calibrated\citep{mccallum,manning}.
+
+VN-Classifier uses the multinomial event model\citep{mccallum}. A document is represented by the count $x_w$ of each feature $w$ in the vocabulary $V$. The likelihood of the document is then a product over the features.
+\begin{equation}
+ P(d\mid c)\propto\prod_{w\in V}P(w\mid c)^{x_w}
+\end{equation}
+A feature that appears three times contributes three times. This suits topic classification, where repeated words are a strong signal. The Bernoulli model, which only records whether a word occurs, is used as a baseline in Chapter~\ref{ch:evaluation}.
+
+Adjacent pairs retain limited local order without representing the full sentence structure. A document may request help from several offices while the model selects one primary class. The reviewer therefore compares its counted features with the complete request before recording a decision.
+
+\begin{samepage}
+\section{Parameter estimation and stable inference}
+Let $N_{wc}$ be the number of times feature $w$ occurs in the training documents of class $c$. Let $N_c$ be the total count of all features in that class. The simplest estimate of $P(w\mid c)$ is the ratio $N_{wc}/N_c$. This estimate is zero for every feature that never appeared with the class. A single unseen feature would then set the whole product to zero. Smoothing solves this problem by adding a small pseudo-count $\alpha$ to every feature.
+\begin{equation}
+ P(w\mid c)=\frac{N_{wc}+\alpha}{N_c+\alpha\,|V|}
+\end{equation}
+This is Lidstone smoothing. Laplace smoothing is the special case $\alpha=1$. A smaller $\alpha$ trusts the counts more. The validation split selected $\alpha=0.2$.
+\end{samepage}
+
+The prior can be estimated from the class frequencies or set to be uniform. With frequency-based priors, the large lecturer class pulls uncertain documents towards TCCB. A uniform prior $P(c)=1/4$ gave a higher validation macro-F1 (0.712 against 0.705), so the final model uses it.
+
+Multiplying small probabilities can cause numerical underflow. The classifier instead adds logarithms. The score of class $c$ is
+\begin{equation}
+ s_c(x)=\log P(c)+\sum_{w\in V}x_w\log P(w\mid c),
+\end{equation}
+and the prediction is $\hat c=\arg\max_c s_c(x)$. Each known feature contributes its stored log likelihood multiplied by its count in the document.
+
+An input containing no known features receives only the prior scores. With uniform priors all four classes then have the same probability. A tie broken by class order is not evidence that the first department is responsible. This case illustrates why a reviewer should inspect vocabulary coverage as well as the winning label.
+
+\begin{samepage}
+\section{Confidence calibration and feature explanations}
+The Results screen converts scores into a probability distribution. Related features can provide overlapping evidence that makes raw Naive Bayes probabilities too extreme. Temperature scaling softens that distribution by dividing the scores by $T$ before applying the softmax\citep{guo}.
+\end{samepage}
+\begin{equation}
+ q_c(x)=\frac{\exp\bigl((s_c(x)-m)/T\bigr)}{\sum_{j}\exp\bigl((s_j(x)-m)/T\bigr)},\qquad m=\max_j s_j(x)
+\end{equation}
+Subtracting the largest score $m$ keeps the computation numerically stable. A temperature above 1 softens the probabilities but never changes which class wins. The notebook chooses $T$ by minimising the negative log-likelihood on the validation split. The selected value is $T=3.9465$. Chapter~\ref{ch:evaluation} shows that this lowers the calibration error from 0.116 to 0.043.
+
+Naive Bayes has a useful property. Its decision splits exactly into one term per feature. Let $c$ be the predicted class and $r$ the runner-up. The contribution of feature $w$ to the difference between their scores is
+\begin{equation}
+ e_w=x_w\bigl(\log P(w\mid c)-\log P(w\mid r)\bigr).
+\end{equation}
+The sum of all contributions plus the difference of the log priors equals $s_c-s_r$. The prior difference is zero for the deployed uniform priors. A positive $e_w$ means that the feature supports the chosen department against the runner-up. The Results screen shows the six largest positive contributions and marks their words in the document. Counter-evidence and smaller contributions are omitted from that short list.
+
+The values belong to the raw log-score difference. Dividing the full difference by $T$ gives calibrated pairwise log odds. The bars cannot be added to the confidence percentage. They explain influential features against the runner-up while leaving the reviewer to judge the routing itself.
+
+\begin{samepage}
+\section{Worked example and choice of classifier}
+Consider the complaint ``Phòng máy quá nóng, máy chiếu thường xuyên bị hỏng.'' (The computer room is too hot, and the projector often breaks down.) Normalisation and segmentation produce seven tokens.
+\end{samepage}
+\begin{center}
+\file{phòng máy quá nóng máy_chiếu thường_xuyên bị_hỏng}
+\end{center}
+The segmenter joined three compounds, \emph{máy chiếu} (projector), \emph{thường xuyên} (often) and \emph{bị hỏng} (broken). The model then counts these tokens and the pairs of neighbouring tokens. Table~\ref{tab:example} lists the strongest evidence against the runner-up, Student Affairs.
+
+\begin{table}[!htbp]\centering\small
+\caption{Strongest evidence for Facilities and Asset Management in the worked example.}\label{tab:example}
+\begin{tabular}{@{}lll@{}}\toprule
+Feature & Type & Contribution $e_w$\\\midrule
+\file{máy_chiếu} & compound word & +5.86\\
+\emph{quá nóng} & word pair & +3.72\\
+\emph{phòng máy} & word pair & +3.66\\
+\emph{phòng} & word & +3.54\\
+\emph{máy} & word & +3.44\\
+\file{bị_hỏng} & compound word & +3.23\\\bottomrule
+\end{tabular}
+\end{table}
+
+Facilities and Asset Management receives 99.94\% calibrated probability. Student Affairs follows with 0.04\%. The evidence relates directly to rooms and equipment. This demonstrates the calculation while leaving performance on unfamiliar wording to the wider evaluation.
+
+Naive Bayes is a useful baseline whose simplifying assumptions also impose limits\citep{rennie}. In this project's experiments the linear SVM achieves a higher macro-F1. The project still uses Multinomial Naive Bayes because count-based fitting is inexpensive and its score decomposition is straightforward to present. Its parameters also fit a shared JSON representation that Python and JavaScript can read.
+
+These properties connect model mathematics to visible interface behavior. Reviewers inspect the features used by the scoring rule while Data Scientists compare settings locally. Chapter~\ref{ch:evaluation} quantifies the trade-off between predictive quality and implementation simplicity.

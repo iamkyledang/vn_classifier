@@ -1,0 +1,96 @@
+% !TeX root = ../main.tex
+\chapter{Stakeholders and Requirements}\label{ch:requirements}
+\begin{samepage}
+\section{Stakeholders and their benefits}
+Five groups have a stake in VN-Classifier. Table~\ref{tab:stakeholders} lists what each group does with the system and how it benefits.
+\end{samepage}
+
+\begin{table}[!htbp]\centering\small
+\caption{Stakeholders, their use of the system and their benefits.}\label{tab:stakeholders}
+\begin{tabularx}{\linewidth}{@{}P{2.7cm}LL@{}}\toprule
+Stakeholder & Uses the system to & Benefit\\\midrule
+Department Heads & Review incoming documents and confirm or correct the suggested department. & Less manual sorting. Every suggestion comes with the words that support it.\\
+Data Scientists & Train, evaluate, compare and activate model versions. & A reproducible pipeline and labelled feedback without a separate labelling tool.\\
+Board of Directors & Follow document volumes, the review backlog and model quality. & One executive page with charts and CSV and PDF export.\\
+Administrators & Manage accounts and documents and read the audit log. & Access control and a record of every action.\\
+Students and staff & Send feedback and requests. & Faster routing to the office that can act on them.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+The design offers three potential benefits to the university. Applying one active model makes the initial suggestions consistent across documents. Word evidence makes the basis of each suggestion visible to a reviewer. Static hosting also avoids the need to maintain an application server for the demonstration. These are design benefits rather than measured improvements in staff workload or response time.
+
+The benefits depend on how the roles work together. A Department Head supplies domain judgment through routing feedback. A Data Scientist examines whether those labels improve the model without weakening its performance elsewhere. Management can follow the review backlog while an Administrator maintains the local accounts and records. This division keeps routine document decisions separate from model configuration.
+
+\begin{samepage}
+\section{User roles}
+Four roles sign in to the system. Department Heads start on the Dashboard to review documents. Data Scientists start in the Model Workspace to maintain the classifier. The Board opens the Executive Report to follow activity. Administrators open Administration to manage accounts and records. Table~\ref{tab:permissions} shows the pages each role may access.
+\end{samepage}
+
+\begin{table}[!htbp]\centering\small
+\caption{Pages that each role may open.}\label{tab:permissions}
+\begin{tabularx}{\linewidth}{@{}P{3.4cm}LLLL@{}}\toprule
+Page & Department Head & Data Scientist & Board & Admin\\\midrule
+Dashboard & Yes & Read only & Read only & Yes\\
+Upload document & Yes & --- & --- & Yes\\
+Results & Yes, with review & Yes & Yes & Yes, with re-classify\\
+Feedback & Yes & --- & --- & ---\\
+Model workspace & --- & Yes & --- & ---\\
+Executive report & --- & --- & Yes & Yes\\
+Administration & --- & --- & --- & Yes\\\bottomrule
+\end{tabularx}
+\end{table}
+
+There is one Department Head account for each of the four departments. A Department Head can filter the queue to the documents suggested for their own department. Opening a page that the role may not use sends the user back to their home page with a notice. This page-level separation guides the demonstration workflow. It does not provide server-enforced separation between departments. The demo accounts are listed in the Project Information section at the start of this report.
+
+\begin{samepage}
+\section{Functional requirements}
+The mockup report numbers the functional requirements of the system\citep{mockup}. Table~\ref{tab:fr} lists each requirement that the mockup names and shows how the implementation meets it.
+\end{samepage}
+
+\begingroup\small\setSpacing{1}
+\begin{longtable}{@{}P{1.3cm}P{3.3cm}P{10.2cm}@{}}
+\caption{Functional requirements and their implementation.}\label{tab:fr}\\
+\toprule ID & Requirement & Implementation\\\midrule
+\endfirsthead
+\toprule ID & Requirement & Implementation\\\midrule
+\endhead
+\bottomrule\endfoot
+FR-01 & View dashboard & A searchable queue of documents with status and department filters.\\
+FR-02 & Executive reports & Key figures, four charts, a period filter, CSV download and a print layout.\\
+FR-03 & Upload document & Upload of PDF, Word, text or image files up to 15 MB, or pasted text.\\
+FR-04 & Classify document & The Naive Bayes model runs in the browser as soon as the text is confirmed.\\
+FR-05 & View result & Probabilities for all four departments, evidence words and the preprocessing steps.\\
+FR-06 & Provide feedback & A review for each prediction and a final routing form with related units.\\
+FR-07 & Preprocess text & Unicode normalisation, lower-casing, tokenisation and word segmentation.\\
+FR-08 & Extract features & Counts of words and of adjacent word pairs.\\
+FR-09 & Classify with Naive Bayes & Multinomial Naive Bayes with smoothing and temperature scaling.\\
+FR-10 & Authentication & Sign-in with hashed passwords, sessions and a role check on every page.\\
+FR-12 & Manage documents & Search, edit the routing, re-classify or delete any document.\\
+FR-14 & Clean and label data & Partly met. Routing feedback provides new labels, but there is no general labelling tool.\\
+FR-15 & Train model & Training in a background thread with configurable settings and optional feedback data.\\
+FR-16 & Evaluate model & Test-set metrics, a confusion matrix and example errors for every cell.\\
+FR-17 & Deploy model & Partly met. A version is activated in one browser. Publishing it to all users goes through the notebook.\\
+FR-18 & Review model & Model configuration, version history and a downloadable report.\\
+\end{longtable}
+\endgroup
+
+\begin{samepage}
+\section{Non-functional requirements}
+The system also has to meet several quality goals. Table~\ref{tab:nfr} lists them together with the way they are achieved.
+\end{samepage}
+
+\begin{table}[H]\centering\small
+\caption{Non-functional requirements.}\label{tab:nfr}
+\begin{tabularx}{\linewidth}{@{}P{3cm}L@{}}\toprule
+Quality & How it is achieved\\\midrule
+Explainability & Every prediction shows the words that pushed it towards the chosen department.\\
+Reproducibility & One notebook records the data preparation and model-fitting procedure. Shared fixtures check agreement between Python and JavaScript.\\
+Privacy & The application extracts and classifies document text in the browser. Records remain in browser storage.\\
+Performance & The recorded final offline fit takes about half a second. Browser training runs in a background worker.\\
+Portability & The site uses plain HTML and JavaScript with bundled libraries. A local HTTP server can serve the same files as a static host.\\
+Usability & The layout follows the Figma mockup and also works on a phone screen.\\
+Quality assurance & Repository workflows check mathematical consistency and browser interactions.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+The implementation retains the mockup workflow while using UIT-VSFC's four topics as department labels. Finance appears as a related unit. The mockup's sample accuracy of 89.5\% is replaced by the measured results in Chapter~\ref{ch:evaluation}. The executive report and administration screens were added to cover remaining requirements.
